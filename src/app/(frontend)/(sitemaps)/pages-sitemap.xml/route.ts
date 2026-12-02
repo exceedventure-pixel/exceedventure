@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import siteConfig from '@/config/site'
+import { CASE_STUDIES, INDUSTRIES, SERVICES } from '@/config/catalog'
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || siteConfig.url
@@ -31,41 +32,47 @@ const getPagesSitemap = unstable_cache(
     type Entry = { slug: string; priority: number; changefreq: Changefreq }
 
     /**
-     * Service URLs are derived from siteConfig.nav rather than listed by hand,
-     * so every level lands in the sitemap automatically. This matters because
-     * the header menus deliberately stop at level two — third-level pages are
-     * reachable for people via their parent's card grid, and for crawlers only
-     * through here. Deriving them means a page can never be published to the
-     * nav config and silently left out of the sitemap.
+     * Service, industry and case-study URLs come from the catalogue, so a page
+     * can never exist without being in the sitemap or vice versa.
      */
-    const serviceEntries: Entry[] = siteConfig.nav
-      .filter((item) => item.children?.length)
-      .flatMap((section) => [
-        { slug: section.href.replace(/^\//, ''), priority: 0.9, changefreq: 'monthly' as const },
-        ...(section.children ?? []).flatMap((child) => [
-          { slug: child.href.replace(/^\//, ''), priority: 0.8, changefreq: 'monthly' as const },
-          ...(child.children ?? []).map((sub) => ({
-            slug: sub.href.replace(/^\//, ''),
-            priority: 0.7,
-            changefreq: 'monthly' as const,
-          })),
-        ]),
-      ])
+    const catalogEntries: Entry[] = [
+      ...SERVICES.map((s) => ({
+        slug: s.href.slice(1),
+        priority: 0.9,
+        changefreq: 'monthly' as const,
+      })),
+      ...INDUSTRIES.map((i) => ({
+        slug: i.href.slice(1),
+        priority: 0.8,
+        changefreq: 'monthly' as const,
+      })),
+      ...CASE_STUDIES.map((c) => ({
+        slug: `work/${c.slug}`,
+        priority: 0.6,
+        changefreq: 'monthly' as const,
+      })),
+    ]
 
     const staticEntries: Entry[] = [
       { slug: 'home', priority: 1.0, changefreq: 'weekly' },
-      { slug: 'about', priority: 0.8, changefreq: 'monthly' },
-      { slug: 'blog', priority: 0.8, changefreq: 'daily' },
-      { slug: 'our-works', priority: 0.7, changefreq: 'monthly' },
-      { slug: 'pricing', priority: 0.7, changefreq: 'monthly' },
-      { slug: 'careers', priority: 0.6, changefreq: 'monthly' },
+      { slug: 'services', priority: 0.9, changefreq: 'monthly' },
+      { slug: 'industries', priority: 0.8, changefreq: 'monthly' },
+      { slug: 'work', priority: 0.8, changefreq: 'monthly' },
+      { slug: 'packages', priority: 0.8, changefreq: 'monthly' },
+      { slug: 'start-a-project', priority: 0.8, changefreq: 'yearly' },
+      { slug: 'about', priority: 0.7, changefreq: 'monthly' },
+      { slug: 'about/clients', priority: 0.6, changefreq: 'monthly' },
+      { slug: 'blog', priority: 0.6, changefreq: 'daily' },
+      { slug: 'careers', priority: 0.5, changefreq: 'monthly' },
       { slug: 'contact', priority: 0.7, changefreq: 'yearly' },
-      { slug: 'search', priority: 0.3, changefreq: 'weekly' },
+      { slug: 'company/faqs', priority: 0.4, changefreq: 'yearly' },
+      { slug: 'company/privacy-policy', priority: 0.2, changefreq: 'yearly' },
+      { slug: 'company/terms-of-service', priority: 0.2, changefreq: 'yearly' },
     ]
 
     // Dedupe defensively: a slug reachable two ways must still appear once.
     const seen = new Set<string>()
-    return [...staticEntries, ...serviceEntries]
+    return [...staticEntries, ...catalogEntries]
       .filter(({ slug }) => (seen.has(slug) ? false : seen.add(slug)))
       .map(({ slug, priority, changefreq }) => ({
         loc: slug === 'home' ? `${SITE_URL}/` : `${SITE_URL}/${slug}`,
