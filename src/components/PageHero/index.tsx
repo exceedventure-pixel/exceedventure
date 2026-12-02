@@ -27,6 +27,8 @@ interface PageHeroProps {
   /** Defaults to the brand's own colour. */
   tokens?: ServiceColorTokens
   outlineWord?: string
+  /** Photo for the split hero's card. See SplitHero. */
+  media?: string | null
 }
 
 /**
@@ -46,10 +48,11 @@ export const PageHero: React.FC<PageHeroProps> = ({
   titleAccent,
   badge = 'Exceed Venture',
   icon = Sparkles,
-  primaryCta = { label: 'Start a project', href: '/contact' },
+  primaryCta = { label: 'Start a Project', href: '/start-a-project' },
   secondaryCta,
   tokens = brandTokens,
   outlineWord,
+  media,
 }) => {
   if (variant === 'split') {
     return (
@@ -63,6 +66,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
         primaryCta={primaryCta}
         secondaryCta={secondaryCta}
         outlineWord={outlineWord}
+        media={media}
       >
         {children}
       </SplitHero>
