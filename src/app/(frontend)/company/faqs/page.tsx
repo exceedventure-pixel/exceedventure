@@ -17,29 +17,29 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const faqs = [
   {
-    question: 'What solutions do you offer?',
+    question: 'What services do you offer?',
     answer:
-      'We offer a wide range of solutions including Websites & Apps, Automation, Media Buying, Web Growth (SEO), Branding, Marketing, Content Supply, and SMM & VA.',
+      'Project work: photo and video production, websites and redesigns, branding and print, and ecommerce and retail systems. Monthly support: social media management, monthly content supply, ads management, virtual assistants and website care.',
   },
   {
     question: 'How can I get started?',
     answer:
-      "Simply contact us through our contact page or book a consultation call. We'll discuss your needs and create a tailored solution for your business.",
+      'Send a short brief through the Start a Project page, or message us on WhatsApp. We will come back with a plan and a quote.',
   },
   {
     question: 'What is your pricing model?',
     answer:
-      'Our pricing varies based on the scope and complexity of each project. We offer custom quotes after understanding your specific requirements. Contact us for a free consultation.',
+      'Monthly support and a few common one-offs have fixed packages, listed on the Packages page. Everything else is quoted per project.',
   },
   {
     question: 'How long does a typical project take?',
     answer:
-      'Project timelines depend on the scope and requirements. A simple website might take 2-4 weeks, while complex web systems or AI integrations can take 2-3 months. We provide detailed timelines during our initial consultation.',
+      'It depends on the scope. We give you a timeline with the quote, before any work starts.',
   },
   {
     question: 'Do you offer ongoing support?',
     answer:
-      'Yes! We offer various support and maintenance packages to ensure your digital solutions continue to perform optimally after launch.',
+      'Yes. Project clients can continue on a monthly package, such as Website Care for a website or Social Media Management after a shoot.',
   },
 ]
 
