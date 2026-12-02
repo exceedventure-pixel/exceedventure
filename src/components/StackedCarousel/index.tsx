@@ -3,50 +3,57 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
+import { PlaceholderMedia } from '@/components/Catalog/Placeholder'
 
 interface CarouselItem {
   id: number
+  /** The category: Video, Photography, Events, Branding, Print, Websites. */
   text: string
-  image: string
+  /** `null` renders a placeholder panel. TODO(content): real work for those. */
+  image: string | null
   description: string
 }
 
 const CAROUSEL_DATA: CarouselItem[] = [
-  {
-    id: 1,
-    text: 'BUSINESS WEBSITES',
-    image: '/assets/carousel/image-1.png',
-    description: 'Building high-performance websites',
-  },
-  {
-    id: 2,
-    text: 'CREATIVE POSTERS',
-    image: '/assets/carousel/image-2.png',
-    description: 'Engaging content and business growth',
-  },
-  {
-    id: 3,
-    text: 'Web Systems',
-    image: '/assets/carousel/image-3.png',
-    description: 'Scalable and robust web architectures',
-  },
+  // TODO(content): stills from real video, photo and event work.
+  { id: 1, text: 'Video', image: null, description: 'Placeholder — add a film still' },
+  { id: 2, text: 'Photography', image: null, description: 'Placeholder — add a photo' },
+  { id: 3, text: 'Events', image: null, description: 'Placeholder — add event coverage' },
   {
     id: 4,
-    text: 'BRAND IDENTITY',
+    text: 'Branding',
     image: '/assets/carousel/image-4.png',
-    description: 'Impactful branding that tells your story',
+    description: 'Identity that tells your story',
   },
   {
     id: 5,
-    text: 'CORPORATE DOCUMENTS',
+    text: 'Print',
     image: '/assets/carousel/image-5.png',
-    description: 'Impress your clients with professionalism',
+    description: 'Corporate documents and stationery',
+  },
+  {
+    id: 6,
+    text: 'Websites',
+    image: '/assets/carousel/image-1.png',
+    description: 'Fast business websites',
   },
   {
     id: 7,
-    text: 'Corporate Design',
+    text: 'Branding',
     image: '/assets/carousel/image-7.png',
-    description: 'Corporate social media design that aligns with your brand',
+    description: 'Social media design that matches the brand',
+  },
+  {
+    id: 8,
+    text: 'Print',
+    image: '/assets/carousel/image-2.png',
+    description: 'Posters and campaign artwork',
+  },
+  {
+    id: 9,
+    text: 'Websites',
+    image: '/assets/carousel/image-3.png',
+    description: 'Dashboards and web systems',
   },
 ]
 
@@ -309,19 +316,24 @@ export const StackedCarousel = () => {
                   aria-label={item.text}
                 >
                   <div className="image-section">
-                    <Image
-                      alt={item.text}
-                      className="cover-image h-full w-full object-cover"
-                      src={item.image}
-                      draggable={false}
-                      fill
-                      sizes="(max-width: 768px) 280px, (max-width: 1024px) 340px, 400px"
-                      // Lazy, all of them. This used to be the page's LCP
-                      // element when the carousel sat above the hero heading;
-                      // it now lives well below the fold, where `priority`
-                      // would preload an image nobody has scrolled to yet.
-                      loading="lazy"
-                    />
+                    {item.image ? (
+                      <Image
+                        alt={item.text}
+                        className="cover-image h-full w-full object-cover"
+                        src={item.image}
+                        draggable={false}
+                        fill
+                        sizes="(max-width: 768px) 280px, (max-width: 1024px) 340px, 400px"
+                        // Lazy, all of them: the carousel lives well below
+                        // the fold.
+                        loading="lazy"
+                      />
+                    ) : (
+                      <PlaceholderMedia
+                        label={`${item.text} — placeholder`}
+                        className="absolute inset-0 h-full w-full"
+                      />
+                    )}
                     {/* Always mounted so it can fade, but held off until the
                         stack is live: the side cards are meant to recede once
                         they are in place, not while they are still arriving. */}
