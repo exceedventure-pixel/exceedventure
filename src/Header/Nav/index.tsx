@@ -2,28 +2,31 @@
 
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import clsx from 'clsx'
-import siteConfig, { type NavChild } from '@/config/site'
+import siteConfig, { type NavLink, type NavMenuItem } from '@/config/site'
 import { useAccent } from '@/providers/Accent'
 
 /**
- * Desktop nav. Dropdowns open on **click**, not hover, and the open trigger
- * shares its background with the panel below it — so the panel reads as an
- * extension of the menu item rather than a card floating near it. The panel is
- * borderless — the seam is made by squaring the two corners where they meet, and
- * a concave fillet rounds the inside corner on the open side.
- *
- * The menu deliberately stops at level two. Third-level pages exist and are in
- * the sitemap, but they surface as cards on their parent's page (SubServiceGrid)
- * rather than as menu entries — so the menu stays scannable while every page
- * stays crawlable.
+ * Desktop nav: Services and Industries open mega panels, Work is a plain link,
+ * About opens a small dropdown. Panels open on **click**, not hover, and the
+ * open trigger shares its background with the panel below it — so the panel
+ * reads as an extension of the menu item rather than a card floating near it.
+ * The panel is borderless — the seam is made by squaring the two corners where
+ * they meet, and a concave fillet rounds the inside corner on the open side.
  */
 
-/** Home / About / Contact live in the hamburger drawer only — see site config. */
-const inlineNav = siteConfig.nav.filter((item) => !item.drawerOnly)
+const inlineNav = siteConfig.nav
+
+/**
+ * Panel width per item. Literal classes so Tailwind sees them. Sized so a
+ * left-hung panel from the second trigger still fits inside a 1024px window.
+ */
+const panelWidth = (item: NavLink): string => {
+  if (item.panel === 'dropdown') return 'w-80'
+  return (item.columns?.length ?? 0) > 1 ? 'w-[42rem]' : 'w-[36rem]'
+}
 
 // ─── Nav label ───────────────────────────────────────────────────────────────
 
@@ -68,7 +71,7 @@ const NavLabel: React.FC<{
 
 // ─── One service row inside a dropdown ───────────────────────────────────────
 
-const DropdownRow: React.FC<{ child: NavChild; active: boolean; onNavigate: () => void }> = ({
+const DropdownRow: React.FC<{ child: NavMenuItem; active: boolean; onNavigate: () => void }> = ({
   child,
   active,
   onNavigate,
@@ -105,34 +108,15 @@ const DropdownRow: React.FC<{ child: NavChild; active: boolean; onNavigate: () =
         </span>
 
         <span className="min-w-0 flex-1">
-          {child.logoLight ? (
-            <>
-              <Image
-                src={child.logoLight}
-                alt={child.label}
-                width={130}
-                height={40}
-                className="h-8 w-auto object-contain dark:hidden"
-              />
-              <Image
-                src={child.logoDark ?? child.logoLight}
-                alt={child.label}
-                width={130}
-                height={40}
-                className="hidden h-8 w-auto object-contain dark:block"
-              />
-            </>
-          ) : (
-            <span
-              className={clsx(
-                'flex items-center gap-1.5 text-sm font-semibold transition-colors',
-                active ? tokens.accent : clsx('text-foreground', tokens.accentGroupHover),
-              )}
-            >
-              {child.label}
-              <ArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
-            </span>
-          )}
+          <span
+            className={clsx(
+              'flex items-center gap-1.5 text-sm font-semibold transition-colors',
+              active ? tokens.accent : clsx('text-foreground', tokens.accentGroupHover),
+            )}
+          >
+            {child.label}
+            <ArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
+          </span>
 
           {child.description && (
             <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
@@ -192,9 +176,9 @@ export const HeaderNav: React.FC = () => {
     <nav ref={navRef} className="flex items-center gap-0.5">
       {inlineNav.map((item, index) => {
         const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
-        const children = item.children ?? []
+        const columns = item.columns ?? []
 
-        if (!children.length) {
+        if (!item.panel || !columns.length) {
           return (
             <Link
               key={item.href}
@@ -207,7 +191,7 @@ export const HeaderNav: React.FC = () => {
                 isActive ? tokens.accent : 'text-foreground/75',
               )}
             >
-              <NavLabel label={item.shortLabel ?? item.label} active={isActive} bar={tokens.dot} />
+              <NavLabel label={item.label} active={isActive} bar={tokens.dot} />
             </Link>
           )
         }
@@ -262,12 +246,7 @@ export const HeaderNav: React.FC = () => {
                * is its own affordance. Inherits the trigger's colour, so it
                * still tracks hover, active and open.
                */}
-              <NavLabel
-                label={item.shortLabel ?? item.label}
-                active={isActive}
-                open={isOpen}
-                bar={tokens.dot}
-              />
+              <NavLabel label={item.label} active={isActive} open={isOpen} bar={tokens.dot} />
             </button>
 
             {isOpen && (
@@ -299,48 +278,96 @@ export const HeaderNav: React.FC = () => {
                   className={clsx(
                     // Borderless: the shared surface plus a layered shadow carries
                     // the edge, so nothing outlines the join with the trigger.
-                    'absolute top-full w-92 overflow-hidden rounded-b-xl bg-(--menu-surface) backdrop-blur-xl shadow-[0_2px_4px_-1px_rgba(0,0,0,0.06),0_12px_28px_-8px_rgba(0,0,0,0.16),0_28px_60px_-24px_rgba(0,0,0,0.35)]',
+                    'absolute top-full overflow-hidden rounded-b-xl bg-(--menu-surface) backdrop-blur-xl shadow-[0_2px_4px_-1px_rgba(0,0,0,0.06),0_12px_28px_-8px_rgba(0,0,0,0.16),0_28px_60px_-24px_rgba(0,0,0,0.35)]',
+                    panelWidth(item),
                     alignEnd ? 'right-0 rounded-tl-xl' : 'left-0 rounded-tr-xl',
                   )}
                 >
-                  {/* Section header doubles as the "everything in here" link. */}
-                  <Link
-                    href={item.href}
-                    onClick={close}
-                    className="group/all flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-(--menu-surface-hover)"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      {item.icon && (
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-muted">
-                          <item.icon
-                            className="h-3.5 w-3.5 text-muted-foreground group-hover/all:text-foreground"
-                            aria-hidden="true"
-                          />
+                  {/* Section header doubles as the "everything in here" link. The
+                      small About dropdown has no index page of its own to offer. */}
+                  {item.panel === 'mega' && (
+                    <Link
+                      href={item.href}
+                      onClick={close}
+                      className="group/all flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-(--menu-surface-hover)"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        {item.icon && (
+                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-muted">
+                            <item.icon
+                              className="h-3.5 w-3.5 text-muted-foreground group-hover/all:text-foreground"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        )}
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors group-hover/all:text-primary">
+                          All {item.label}
                         </span>
-                      )}
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors group-hover/all:text-primary">
-                        All {item.label}
                       </span>
-                    </span>
-                    <ArrowUpRight
-                      className="h-4 w-4 text-muted-foreground transition-all duration-200 group-hover/all:-translate-y-0.5 group-hover/all:translate-x-0.5 group-hover/all:text-primary"
-                      aria-hidden="true"
-                    />
-                  </Link>
-
-                  <div className="space-y-0.5 p-2">
-                    {children.map((child) => (
-                      <DropdownRow
-                        key={child.href}
-                        child={child}
-                        active={pathname === child.href || pathname.startsWith(child.href + '/')}
-                        onNavigate={close}
+                      <ArrowUpRight
+                        className="h-4 w-4 text-muted-foreground transition-all duration-200 group-hover/all:-translate-y-0.5 group-hover/all:translate-x-0.5 group-hover/all:text-primary"
+                        aria-hidden="true"
                       />
-                    ))}
+                    </Link>
+                  )}
+
+                  <div
+                    className={clsx(
+                      'grid gap-x-2 p-2',
+                      columns.length > 1 && 'grid-cols-2',
+                      // One long list (Industries) flows into two columns.
+                      item.panel === 'mega' && columns.length === 1 && 'grid-cols-2',
+                    )}
+                  >
+                    {columns.length > 1
+                      ? columns.map((column) => (
+                          <div
+                            key={column.heading ?? column.items[0]?.href}
+                            className="space-y-0.5"
+                          >
+                            {column.heading && (
+                              <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/80">
+                                {column.heading}
+                              </p>
+                            )}
+                            {column.items.map((child) => (
+                              <DropdownRow
+                                key={child.href}
+                                child={child}
+                                active={pathname === child.href}
+                                onNavigate={close}
+                              />
+                            ))}
+                          </div>
+                        ))
+                      : columns[0].items.map((child) => (
+                          <DropdownRow
+                            key={child.href}
+                            child={child}
+                            active={pathname === child.href}
+                            onNavigate={close}
+                          />
+                        ))}
                   </div>
 
                   <div className="flex items-center justify-between gap-3 bg-(--menu-surface-hover) px-4 py-2.5">
-                    <span className="text-xs text-muted-foreground">Not sure where to start?</span>
+                    <span className="flex items-center gap-4 text-xs text-muted-foreground">
+                      {item.panelLinks?.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          onClick={close}
+                          className="group/pl inline-flex items-center gap-1 font-semibold text-foreground transition-colors hover:text-primary"
+                        >
+                          {link.label}
+                          <ArrowUpRight
+                            className="h-3.5 w-3.5 transition-transform duration-200 group-hover/pl:-translate-y-0.5 group-hover/pl:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      ))}
+                      <span>Not sure where to start?</span>
+                    </span>
                     <Link
                       href="/contact"
                       onClick={close}

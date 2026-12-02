@@ -44,9 +44,9 @@ export default function TermsOfServicePage() {
 
           <h3>3. Services</h3>
           <p>
-            Exceed Venture provides digital services including web development, automation, AI
-            integration, and marketing services. The specific terms for each service will be
-            outlined in individual service agreements.
+            Exceed Venture provides creative and digital services including photo and video
+            production, websites, branding, print, ecommerce systems and monthly support. The
+            specific terms for each service will be outlined in individual service agreements.
           </p>
 
           <h3>4. User Responsibilities</h3>

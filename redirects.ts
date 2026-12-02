@@ -14,23 +14,57 @@ export const redirects: NextConfig['redirects'] = async () => {
     source: '/:path((?!ie-incompatible.html$).*)', // all pages except the incompatibility page
   }
 
-  // "Services" was renamed to "Solutions"; keep old URLs alive for SEO and any
-  // external links. Paths whose slug also changed must be listed before the
-  // generic /services/:slug* catch-all, or they'd resolve to a dead slug.
-  const solutionsRedirects = [
-    // Slug renames (old /services/* -> new /solutions/* slug)
-    { source: '/services/websites-web-systems', destination: '/solutions/websites-apps', permanent: true },
-    { source: '/services/automation-ai', destination: '/solutions/automation', permanent: true },
-    { source: '/services/media-buying-seo', destination: '/solutions/media-buying', permanent: true },
-    { source: '/services/creative-assets-branding', destination: '/solutions/branding', permanent: true },
-    // Slugs that were renamed after the /solutions launch
-    { source: '/solutions/websites-web-systems', destination: '/solutions/websites-apps', permanent: true },
-    { source: '/solutions/automation-ai', destination: '/solutions/automation', permanent: true },
-    { source: '/solutions/creative-assets-branding', destination: '/solutions/branding', permanent: true },
-    // Generic Services -> Solutions
-    { source: '/services', destination: '/solutions', permanent: true },
-    { source: '/services/:slug*', destination: '/solutions/:slug*', permanent: true },
+  /*
+   * The 2026 restructure. Old service, solution and resource URLs point at the
+   * page that now covers them, so bookmarks and search results keep working.
+   *
+   * Order matters: Next takes the first match, so specific paths come before
+   * the `:path*` catch-alls of the same section.
+   */
+  const p = (source: string, destination: string) => ({ source, destination, permanent: true })
+
+  const restructureRedirects = [
+    // Websites & Softwares
+    p('/websites-softwares', '/services/websites'),
+    p('/websites-softwares/e-commerce/:path*', '/services/ecommerce-retail-systems'),
+    p('/websites-softwares/pay-monthly-websites/:path*', '/services/websites'),
+    p('/websites-softwares/:path*', '/services/websites'),
+
+    // Digital Marketing
+    p('/digital-marketing', '/services'),
+    p('/digital-marketing/media-buying/:path*', '/services/ads-management'),
+    p('/digital-marketing/smm-va', '/services/social-media-management'),
+    p('/digital-marketing/smm-va/:path+', '/services/virtual-assistants'),
+    p('/digital-marketing/niche-marketing/:path*', '/industries'),
+    p('/digital-marketing/:path*', '/services'),
+
+    // Automation & AI — retired
+    p('/automation-ai/:path*', '/services'),
+
+    // Creative & Branding
+    p('/creative-branding/content-supply/:path*', '/services/monthly-content'),
+    p('/creative-branding/ui-ux-design/:path*', '/services/websites'),
+    p('/creative-branding/:path*', '/services/branding-print'),
+
+    // The old /solutions overview pages
+    p('/solutions/websites-apps', '/services/websites'),
+    p('/solutions/branding', '/services/branding-print'),
+    p('/solutions/content-supply', '/services/monthly-content'),
+    p('/solutions/media-buying', '/services/ads-management'),
+    p('/solutions/smm-va', '/services/social-media-management'),
+    p('/solutions/:path*', '/services'),
+
+    // Older still: the /services/* slugs from before /solutions
+    p('/services/websites-web-systems', '/services/websites'),
+    p('/services/automation-ai', '/services'),
+    p('/services/media-buying-seo', '/services/ads-management'),
+    p('/services/creative-assets-branding', '/services/branding-print'),
+
+    // Renamed pages
+    p('/our-works', '/work'),
+    p('/pricing', '/packages'),
+    p('/resources/:path*', '/'),
   ]
 
-  return [internetExplorerRedirect, ...solutionsRedirects]
+  return [internetExplorerRedirect, ...restructureRedirects]
 }

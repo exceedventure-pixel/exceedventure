@@ -1,4 +1,5 @@
 import React from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowDown, ArrowRight, type LucideIcon } from 'lucide-react'
 
@@ -51,6 +52,11 @@ export interface SplitHeroProps {
   footer?: React.ReactNode
   /** Overrides the word on the card's placeholder panel. Defaults to `badge`. */
   cardLabel?: string
+  /**
+   * Photo (or video still) for the tilted card. Without one the card shows its
+   * placeholder panel: the icon and `cardLabel` on a grid.
+   */
+  media?: string | null
   /** The H1's id, for the section's `aria-labelledby`. */
   headingId?: string
   /**
@@ -76,6 +82,7 @@ export const SplitHero: React.FC<SplitHeroProps> = ({
   children,
   footer,
   cardLabel,
+  media,
   headingId = 'page-hero-heading',
   outlineWord,
 }) => (
@@ -221,13 +228,24 @@ export const SplitHero: React.FC<SplitHeroProps> = ({
               // an angle rather than a picture pasted flat.
               style={{ transform: 'rotateY(-6deg) rotate(-5deg)' }}
             >
-              <div className="relative flex h-full w-full flex-col items-center justify-center gap-4">
-                <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:2.25rem_2.25rem]" />
-                <Icon className={cn('relative h-10 w-10 sm:h-14 sm:w-14', tokens.accent)} />
-                <span className="relative px-6 text-center text-[10px] font-medium uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
-                  {cardLabel ?? badge}
-                </span>
-              </div>
+              {media ? (
+                <Image
+                  src={media}
+                  alt=""
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 36rem, 20rem"
+                  className="object-cover object-top"
+                />
+              ) : (
+                <div className="relative flex h-full w-full flex-col items-center justify-center gap-4">
+                  <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:2.25rem_2.25rem]" />
+                  <Icon className={cn('relative h-10 w-10 sm:h-14 sm:w-14', tokens.accent)} />
+                  <span className="relative px-6 text-center text-[10px] font-medium uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
+                    {cardLabel ?? badge}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>

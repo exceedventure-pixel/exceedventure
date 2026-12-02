@@ -27,4 +27,8 @@ export type ShowcaseItem = {
   canEmbed: boolean
   /** Iframe render height in CSS px — the scroll distance when live. */
   viewportHeight: number
+  /** Industry tag under the card, from the catalogue's case studies. */
+  industry?: string | null
+  /** Country tag under the card. */
+  country?: string | null
 }

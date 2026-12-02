@@ -99,6 +99,11 @@
   --primary-foreground: oklch(100% 0 0deg);
   --secondary: #00c2be;
   --secondary-foreground: oklch(0% 0 0deg);
+  /* The brand teal, fixed in both themes — the "Start a Project" fill and the
+     accent word in the home headline. The text variant is a shade deeper in
+     light mode so a teal word on white still clears 3:1 at display sizes. */
+  --brand-teal: #00c2be;
+  --brand-teal-text: #00827e;
   --muted: oklch(97% 0 0deg);
   --muted-foreground: oklch(45% 0.01 285deg);
   --accent: oklch(51% 0.262 276.966deg);
@@ -154,6 +159,7 @@
   --popover-foreground: oklch(98.5% 0 0deg);
   --primary: #00c2be;
   --primary-foreground: oklch(0% 0 0deg);
+  --brand-teal-text: #00c2be;
   --secondary: #15246d;
   --secondary-foreground: oklch(100% 0 0deg);
   --muted: oklch(26.9% 0 0deg);
@@ -190,6 +196,8 @@
 }
 
 @theme inline {
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-teal-text: var(--brand-teal-text);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

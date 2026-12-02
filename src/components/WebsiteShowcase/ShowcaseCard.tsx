@@ -213,6 +213,18 @@ export const ShowcaseCard: React.FC<{
               {item.category}
             </p>
           )}
+          {(item.industry || item.country) && (
+            <p className="mt-2 flex flex-wrap gap-1">
+              {[item.industry, item.country].filter(Boolean).map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full border border-border px-1.5 py-px text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground sm:text-[10px]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </p>
+          )}
         </div>
 
         <ArrowUpRight

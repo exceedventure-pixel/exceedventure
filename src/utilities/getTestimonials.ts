@@ -16,11 +16,9 @@ export { TESTIMONIALS_TAG }
  * it immediately (see the collection's afterChange hook).
  *
  * Never throws. The homepage must not be able to go down because a marketing
- * table is unreachable — an empty list falls back to the placeholder reviews.
+ * table is unreachable — an empty list leaves the home page's slots showing
+ * their visible placeholders (see Home/TestimonialSlots).
  */
-
-/** Four columns of three. Fewer than one full column each and the strip looks broken. */
-export const MIN_TESTIMONIALS = 4
 
 /** Enough to fill four columns generously without a long query. */
 const LIMIT = 24
@@ -99,12 +97,5 @@ const load = unstable_cache(
   { tags: [TESTIMONIALS_TAG], revalidate: 3600 },
 )
 
-/**
- * Returns the CMS reviews, or an empty array when there are too few to fill the
- * strip. The section itself decides what to do with that — see its
- * `PLACEHOLDER_TESTIMONIALS`.
- */
-export const getTestimonials = async (): Promise<Testimonial[]> => {
-  const items = await load()
-  return items.length >= MIN_TESTIMONIALS ? items : []
-}
+/** Returns the published CMS reviews — real ones only, never stand-ins. */
+export const getTestimonials = async (): Promise<Testimonial[]> => load()

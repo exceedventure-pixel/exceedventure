@@ -94,18 +94,18 @@ export function Footer() {
           </div>
 
           {/* Link groups */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-9 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-9">
             {siteConfig.footerLinks.map((group) => (
               <div key={group.heading}>
                 <h3 className="font-bold text-base sm:text-lg mb-3 sm:mb-6 text-foreground">
                   {group.heading}
                 </h3>
-                <ul className="space-y-1 sm:space-y-4">
+                <ul className="space-y-0.5 sm:space-y-1.5">
                   {group.links.map(({ label, href }) => (
                     <li key={href}>
                       <Link
                         href={href}
-                        className="-mx-1 inline-block px-1 py-1.5 text-sm sm:text-base text-muted-foreground hover:text-primary transition-colors"
+                        className="-mx-1 inline-block px-1 py-1 text-sm text-muted-foreground hover:text-primary transition-colors"
                       >
                         {label}
                       </Link>

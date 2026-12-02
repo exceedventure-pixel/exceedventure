@@ -10,9 +10,9 @@ import { Logo } from '@/components/Logo/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { HeaderNav } from './Nav'
 import { MobileMenu } from './MobileMenu'
-import { MegaMenu, MegaMenuButton } from './MegaMenu'
-import { AccountButton } from './AccountButton'
 import { ContactButton } from './ContactButton'
+import { tealButton } from '@/utilities/ctaStyles'
+import { ArrowRight } from 'lucide-react'
 import type { ContactChannels } from '@/utilities/getSiteSettings'
 
 /**
@@ -37,15 +37,13 @@ export const HeaderClient: React.FC<{ channels: ContactChannels }> = ({ channels
    * first appearance.
    */
   const [animate, setAnimate] = useState(false)
-  const [megaOpen, setMegaOpen] = useState(false)
   const { headerTheme, setHeaderTheme } = useHeaderTheme()
   const pathname = usePathname()
 
-  // Reset hero-override and close the mega menu whenever we navigate
+  // Reset hero-override whenever we navigate
   useEffect(() => {
     setHeaderTheme(null)
     setHeroTheme(null)
-    setMegaOpen(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
@@ -93,28 +91,14 @@ export const HeaderClient: React.FC<{ channels: ContactChannels }> = ({ channels
     return () => cancelAnimationFrame(id)
   }, [])
 
-  // Close the mega menu on Escape
-  useEffect(() => {
-    if (!megaOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMegaOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [megaOpen])
-
   return (
     <header
       className={cn(
         'sticky top-0 z-30 w-full',
         animate && 'transition-[background-color,backdrop-filter] duration-500 ease-out',
         // Transparent over the hero so its gradient runs to the top of the
-        // window with the header floating on it. The mega menu is a panel
-        // hanging off the header, so that case always needs something opaque
-        // behind the row.
-        overHero && !megaOpen
-          ? 'bg-transparent backdrop-blur-none'
-          : 'bg-background/90 backdrop-blur-sm',
+        // window with the header floating on it.
+        overHero ? 'bg-transparent backdrop-blur-none' : 'bg-background/90 backdrop-blur-sm',
       )}
       {...(heroTheme ? { 'data-theme': heroTheme } : {})}
     >
@@ -144,22 +128,21 @@ export const HeaderClient: React.FC<{ channels: ContactChannels }> = ({ channels
           {/* Opens a menu — call, WhatsApp, or the full contact page. */}
           <ContactButton channels={channels} />
 
-          {/* Login for a guest, Dashboard for a signed-in client. */}
-          <AccountButton />
+          {/* The one teal thing in the header. Client Login lives in the footer. */}
+          <Link
+            href="/start-a-project"
+            className={cn(tealButton, 'hidden min-h-9 px-4 py-2 text-sm sm:inline-flex')}
+          >
+            Start a Project
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
 
-          {/* Full menu at every breakpoint — the inline bar is deliberately partial.
-              Mobile keeps the slide-in drawer; desktop drops a panel over the site. */}
+          {/* Hamburger on mobile only; desktop has the full inline nav. */}
           <div className="lg:hidden">
             <MobileMenu />
           </div>
-          <div className="hidden lg:block">
-            <MegaMenuButton open={megaOpen} onToggle={() => setMegaOpen((o) => !o)} />
-          </div>
         </div>
       </div>
-
-      {/* Full-width panel in the header's flow — expands to push the page down */}
-      <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />
     </header>
   )
 }

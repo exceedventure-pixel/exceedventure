@@ -116,7 +116,7 @@ export const WebsiteShowcaseSection: React.FC<{ items: ShowcaseItem[] }> = ({ it
         <Reveal delay={160} className="mt-14 text-center sm:mt-20">
           <p className="text-sm text-muted-foreground">Yours could be the next one on this wall.</p>
           <Link
-            href="/contact"
+            href="/start-a-project"
             className="group mt-5 inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-primary/5"
           >
             Start a project
