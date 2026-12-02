@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUp, Check, ChevronLeft, Loader2 } from 'lucide-react'
 import clsx from 'clsx'
 import siteConfig from '@/config/site'
+import { MONTHLY_SERVICES, PROJECT_SERVICES } from '@/config/catalog'
 
 /**
  * Chat-shaped enquiry widget — a quote request wearing a messenger's clothes.
@@ -40,8 +41,19 @@ const initials = siteConfig.name
   .slice(0, 2)
   .toUpperCase()
 
-/** Top-level services are exactly the nav entries that have children. */
-const SERVICES = siteConfig.nav.filter((item) => !!item.children?.length)
+/** The two service groups, each opening onto its services. */
+const SERVICES: { label: string; href: string; children: { label: string; href: string }[] }[] = [
+  {
+    label: 'Project work',
+    href: '/services',
+    children: PROJECT_SERVICES.map((s) => ({ label: s.name, href: s.href })),
+  },
+  {
+    label: 'Monthly support',
+    href: '/services',
+    children: MONTHLY_SERVICES.map((s) => ({ label: s.name, href: s.href })),
+  },
+]
 
 /** Canned for now; swap this for an AI call without touching the transport. */
 const respondTo = (isFirst: boolean, who: Identity) =>
