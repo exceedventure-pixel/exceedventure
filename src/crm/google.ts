@@ -1,6 +1,5 @@
-import { getPayload, type Payload } from 'payload'
-import configPromise from '@payload-config'
-import { issueSession, sessionCookie, type SessionCollection } from './session'
+import { systemDb } from '@/db/store'
+import { signIn, type SessionCollection } from './session'
 
 /**
  * Google sign-in, shared by /crm (staff) and /portal (clients).
@@ -156,13 +155,11 @@ export const handleGoogleCallback = async (
   }
 
   const email = profile.email.toLowerCase()
-  const payload = await getPayload({ config: configPromise })
 
-  const found = await payload.find({
+  const found = await systemDb.find({
     collection: audience.collection,
     where: { email: { equals: email } },
     limit: 1,
-    overrideAccess: true,
   })
 
   let account = found.docs[0]
@@ -172,31 +169,24 @@ export const handleGoogleCallback = async (
       // Staff are invite-only, by design.
       return fail(origin, audience.failurePath, 'not_invited')
     }
-    account = await createClientAccount(payload, { email, name: profile.name, sub: profile.sub })
+    account = await createClientAccount({ email, name: profile.name, sub: profile.sub })
   } else if (!account.providerAccountId) {
     // First Google login for an account created another way — bind the identity.
-    account = await payload.update({
+    account = await systemDb.update({
       collection: audience.collection,
       id: account.id,
       data: { provider: 'google', providerAccountId: profile.sub },
-      overrideAccess: true,
     })
   } else if (account.providerAccountId !== profile.sub) {
     // Same address, different Google identity: refuse rather than assume.
     return fail(origin, audience.failurePath, 'identity_mismatch')
   }
 
-  const { token, cookieName, maxAge } = await issueSession({
-    payload,
-    collection: audience.collection,
-    user: { id: account.id, email },
-  })
-
   return new Response(null, {
     status: 302,
     headers: [
       ['Location', `${origin}${audience.successPath}`],
-      ['Set-Cookie', sessionCookie(cookieName, token, maxAge)],
+      ['Set-Cookie', await signIn(audience.collection, account.id)],
       // Clear the one-time state cookie.
       ['Set-Cookie', 'crm-oauth-state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'],
     ],
@@ -204,29 +194,31 @@ export const handleGoogleCallback = async (
 }
 
 /** A Google-first client signup gets its own new company, same as the form route. */
-const createClientAccount = async (
-  payload: Payload,
-  { email, name, sub }: { email: string; name?: string; sub: string },
-) => {
-  const client = await payload.create({
-    collection: 'clients',
-    data: { name: name || email, status: 'lead' },
-    overrideAccess: true,
-  })
+const createClientAccount = async ({
+  email,
+  name,
+  sub,
+}: {
+  email: string
+  name?: string
+  sub: string
+}) =>
+  systemDb.transaction(async () => {
+    const client = await systemDb.create({
+      collection: 'clients',
+      data: { name: name || email, status: 'lead' },
+    })
 
-  return payload.create({
-    collection: 'client-accounts',
-    data: {
-      email,
-      name,
-      client: client.id,
-      provider: 'google',
-      providerAccountId: sub,
-      // Google sign-up is still a sign-up: it waits for approval like any other.
-      approvalStatus: 'pending',
-      // Payload requires a password field; this one is never used to sign in.
-      password: crypto.randomUUID() + crypto.randomUUID(),
-    },
-    overrideAccess: true,
+    return systemDb.create({
+      collection: 'client-accounts',
+      data: {
+        email,
+        name,
+        client: client.id,
+        provider: 'google',
+        providerAccountId: sub,
+        // Google sign-up is still a sign-up: it waits for approval like any other.
+        approvalStatus: 'pending',
+      },
+    })
   })
-}

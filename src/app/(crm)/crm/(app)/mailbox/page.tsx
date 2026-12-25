@@ -7,7 +7,7 @@ import { ComposeForm } from '@/crm/ui/forms'
 import { ConversationControls, EmptyTrashButton } from '@/crm/ui/decisions'
 import { Mail } from 'lucide-react'
 import { ConversationView } from '@/crm/ui/ConversationView'
-import type { Where } from 'payload'
+import type { Where } from '@/db/types'
 
 /**
  * The shared team mailbox.
@@ -49,7 +49,7 @@ export default async function MailboxPage({
   searchParams: Promise<{ folder?: string; mailbox?: string; q?: string; thread?: string }>
 }) {
   const { folder = 'inbox', mailbox, q, thread } = await searchParams
-  const { payload, as } = await crmQuery()
+  const { db } = await crmQuery()
 
   const filters: Where[] = [{ folder: { equals: folder } }]
   if (mailbox) filters.push({ mailbox: { equals: mailbox } })
@@ -64,40 +64,35 @@ export default async function MailboxPage({
     })
   }
 
-  const conversations = await payload.find({
+  const conversations = await db.find({
     collection: 'conversations',
     where: { and: filters },
     limit: 100,
     sort: '-lastMessageAt',
     depth: 1,
-    ...as,
   })
 
   // The open thread is resolved separately rather than picked out of the list:
   // it may sit in a folder the current filter excludes, and it must still load.
   const open = thread
-    ? await payload
-        .findByID({ collection: 'conversations', id: thread, depth: 1, ...as })
-        .catch(() => null)
+    ? await db.findByID({ collection: 'conversations', id: thread, depth: 1 }).catch(() => null)
     : null
 
   const messages = open
-    ? await payload.find({
+    ? await db.find({
         collection: 'messages',
         where: { conversation: { equals: open.id } },
         limit: 200,
         sort: 'createdAt',
         depth: 0,
-        ...as,
       })
     : null
 
   // Addresses for the compose autocomplete.
-  const accounts = await payload.find({
+  const accounts = await db.find({
     collection: 'client-accounts',
     limit: 200,
     depth: 0,
-    ...as,
   })
 
   const href = (params: Record<string, string | undefined>) => {
@@ -159,9 +154,7 @@ export default async function MailboxPage({
               <EmptyState
                 title={folder === 'inbox' ? 'Inbox is clear' : `Nothing in ${folder}`}
                 description={
-                  folder === 'inbox'
-                    ? 'Messages from the client dashboard land here.'
-                    : undefined
+                  folder === 'inbox' ? 'Messages from the client dashboard land here.' : undefined
                 }
               />
             </div>

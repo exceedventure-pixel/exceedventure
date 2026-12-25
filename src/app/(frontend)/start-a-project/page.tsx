@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { ProjectBriefForm } from '@/components/Catalog/ProjectBriefForm'
@@ -11,12 +10,10 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('start-a-project').catch(() => null)
   return generatePageMeta({
     slug: 'start-a-project',
-    seoDoc,
-    fallbackTitle: 'Start a Project',
-    fallbackDescription:
+    title: 'Start a Project',
+    description:
       'Send a short brief and get a plan and a quote, usually within one business day.',
   })
 }
@@ -40,7 +37,7 @@ export default async function StartAProjectPage() {
               business day. Prefer to talk? Message us on WhatsApp.
             </p>
             {!whatsappHref && (
-              // TODO(content): set the WhatsApp number in Admin → Site Settings.
+              // TODO(content): set the WhatsApp number in CRM → Website.
               <PlaceholderNote className="mt-6 max-w-md">
                 WhatsApp button appears once a number is set in Site Settings.
               </PlaceholderNote>

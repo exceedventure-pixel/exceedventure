@@ -19,11 +19,6 @@ type WebSiteSchema = WithContext<{
   name: string
   url: string
   description?: string
-  potentialAction?: {
-    '@type': 'SearchAction'
-    target: { '@type': 'EntryPoint'; urlTemplate: string }
-    'query-input': string
-  }
 }>
 
 type WebPageSchema = WithContext<{
@@ -81,14 +76,6 @@ export function websiteSchema(config: SiteConfig): WebSiteSchema {
     name: config.name,
     url: config.url,
     description: config.description,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${config.url}/search?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   }
 }
 

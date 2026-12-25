@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { PageHero } from '@/components/PageHero'
 
@@ -9,11 +8,11 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('company/privacy-policy').catch(() => null)
   return generatePageMeta({
     slug: 'company/privacy-policy',
-    seoDoc,
-    fallbackTitle: 'Privacy Policy',
+    title: 'Privacy Policy',
+    description:
+      'We value your privacy. Read about how we collect, use, and protect your personal information.',
   })
 }
 

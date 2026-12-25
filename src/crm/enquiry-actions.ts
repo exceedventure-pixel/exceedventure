@@ -15,8 +15,8 @@ import { fail, num, optional, str, type ActionResult } from './parse'
 
 export async function setEnquiryStatus(id: string, status: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.update({
+    const { db } = await crmQuery()
+    await db.update({
       collection: 'enquiries',
       id,
       data: {
@@ -24,8 +24,7 @@ export async function setEnquiryStatus(id: string, status: string): Promise<Acti
         // Stamped automatically so nobody has to remember, and so "how long do
         // we take to reply" is answerable later.
         ...(status === 'responded' ? { respondedAt: new Date().toISOString() } : {}),
-      } as never,
-      ...as,
+      },
     })
     revalidatePath('/crm/enquiries')
     revalidatePath(`/crm/enquiries/${id}`)
@@ -37,12 +36,11 @@ export async function setEnquiryStatus(id: string, status: string): Promise<Acti
 
 export async function assignEnquiry(id: string, assignee: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.update({
+    const { db } = await crmQuery()
+    await db.update({
       collection: 'enquiries',
       id,
-      data: { assignedTo: assignee ? Number(assignee) : null } as never,
-      ...as,
+      data: { assignedTo: assignee ? Number(assignee) : null },
     })
     revalidatePath('/crm/enquiries')
     revalidatePath(`/crm/enquiries/${id}`)
@@ -54,15 +52,14 @@ export async function assignEnquiry(id: string, assignee: string): Promise<Actio
 
 export async function saveEnquiryNotes(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     if (!id) return { ok: false, message: 'Missing enquiry.' }
 
-    await payload.update({
+    await db.update({
       collection: 'enquiries',
       id,
-      data: { internalNotes: optional(str(form.get('internalNotes'))) } as never,
-      ...as,
+      data: { internalNotes: optional(str(form.get('internalNotes'))) },
     })
     revalidatePath(`/crm/enquiries/${id}`)
     return { ok: true }
@@ -79,13 +76,13 @@ export async function saveEnquiryNotes(form: FormData): Promise<ActionResult> {
  */
 export async function replyToEnquiry(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     const body = str(form.get('body'))
     if (!id) return { ok: false, message: 'Missing enquiry.' }
     if (!body) return { ok: false, message: 'Write a reply first.' }
 
-    const enquiry = await payload.findByID({ collection: 'enquiries', id, depth: 0, ...as })
+    const enquiry = await db.findByID({ collection: 'enquiries', id, depth: 0 })
     if (!enquiry.email) return { ok: false, message: 'This enquiry has no email address.' }
 
     const result = await sendEmail(enquiry.email, {
@@ -99,15 +96,14 @@ export async function replyToEnquiry(form: FormData): Promise<ActionResult> {
       return { ok: false, message: 'The reply could not be sent.' }
     }
 
-    await payload.update({
+    await db.update({
       collection: 'enquiries',
       id,
       data: {
         status: 'responded',
         respondedAt: new Date().toISOString(),
         internalNotes: [enquiry.internalNotes, `— Replied:\n${body}`].filter(Boolean).join('\n\n'),
-      } as never,
-      ...as,
+      },
     })
 
     revalidatePath(`/crm/enquiries/${id}`)
@@ -130,11 +126,11 @@ export async function replyToEnquiry(form: FormData): Promise<ActionResult> {
  */
 export async function convertEnquiry(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     if (!id) return { ok: false, message: 'Missing enquiry.' }
 
-    const enquiry = await payload.findByID({ collection: 'enquiries', id, depth: 0, ...as })
+    const enquiry = await db.findByID({ collection: 'enquiries', id, depth: 0 })
 
     const existing = num(form.get('client'))
     let clientId: string | number
@@ -142,27 +138,26 @@ export async function convertEnquiry(form: FormData): Promise<ActionResult> {
     if (existing) {
       clientId = existing
     } else {
-      const name = optional(str(form.get('name'))) || enquiry.company || enquiry.name || enquiry.email
+      const name =
+        optional(str(form.get('name'))) || enquiry.company || enquiry.name || enquiry.email
       if (!name) return { ok: false, message: 'Give the company a name.' }
 
-      const created = await payload.create({
+      const created = await db.create({
         collection: 'clients',
         data: {
           name,
           status: 'lead',
           email: enquiry.email ?? undefined,
           phone: enquiry.phone ?? undefined,
-        } as never,
-        ...as,
+        },
       })
       clientId = created.id
     }
 
-    await payload.update({
+    await db.update({
       collection: 'enquiries',
       id,
-      data: { client: clientId, status: 'won' } as never,
-      ...as,
+      data: { client: clientId, status: 'won' },
     })
 
     revalidatePath('/crm/enquiries')
@@ -176,8 +171,8 @@ export async function convertEnquiry(form: FormData): Promise<ActionResult> {
 
 export async function deleteEnquiry(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.delete({ collection: 'enquiries', id, ...as })
+    const { db } = await crmQuery()
+    await db.delete({ collection: 'enquiries', id })
     revalidatePath('/crm/enquiries')
     return { ok: true }
   } catch (err) {

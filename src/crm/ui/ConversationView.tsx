@@ -88,9 +88,7 @@ export const ConversationView: React.FC<{
               <p
                 className={cn(
                   'mt-1.5 text-[10px]',
-                  m.authorType === 'staff'
-                    ? 'text-primary-foreground/70'
-                    : 'text-muted-foreground',
+                  m.authorType === 'staff' ? 'text-primary-foreground/70' : 'text-muted-foreground',
                 )}
               >
                 {m.authorName || (m.authorType === 'staff' ? 'Team' : 'Client')}

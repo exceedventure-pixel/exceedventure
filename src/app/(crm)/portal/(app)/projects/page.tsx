@@ -16,7 +16,7 @@ import { FilterTabs, ViewToggle } from '@/crm/ui/Filters'
 import { CardGrid, ProjectCard } from '@/crm/ui/cards'
 import { FolderKanban } from 'lucide-react'
 import { RequestProjectForm } from '@/crm/ui/forms'
-import type { Where } from 'payload'
+import type { Where } from '@/db/types'
 
 /** The client's own projects. Access control scopes the query in SQL. */
 export default async function PortalProjects({
@@ -27,19 +27,18 @@ export default async function PortalProjects({
   const { status, view } = await searchParams
   // Cards are the default; only an explicit `?view=list` switches to the table.
   const asCards = view !== 'list'
-  const { payload, as } = await portalQuery()
+  const { db } = await portalQuery()
 
   const filters: Where[] = []
   if (status === 'open') filters.push({ status: { not_in: ['completed', 'cancelled'] } })
   else if (status) filters.push({ status: { equals: status } })
 
-  const projects = await payload.find({
+  const projects = await db.find({
     collection: 'projects',
     where: filters.length ? { and: filters } : undefined,
     limit: 100,
     sort: '-updatedAt',
     depth: 0,
-    ...as,
   })
 
   return (
@@ -66,9 +65,7 @@ export default async function PortalProjects({
       {projects.docs.length === 0 ? (
         <EmptyState
           title={status ? 'Nothing here' : 'No projects yet'}
-          description={
-            status ? 'Try another filter.' : 'Once work starts, it will show up here.'
-          }
+          description={status ? 'Try another filter.' : 'Once work starts, it will show up here.'}
         />
       ) : asCards ? (
         <CardGrid>
@@ -88,7 +85,16 @@ export default async function PortalProjects({
           ))}
         </CardGrid>
       ) : (
-        <Table headers={[{ label: '#', align: 'right' }, 'Reference', 'Project', 'Status', 'Started', 'Due']}>
+        <Table
+          headers={[
+            { label: '#', align: 'right' },
+            'Reference',
+            'Project',
+            'Status',
+            'Started',
+            'Due',
+          ]}
+        >
           {projects.docs.map((p, i) => (
             <Row key={p.id}>
               <Cell align="right" muted>

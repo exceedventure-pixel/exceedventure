@@ -42,9 +42,10 @@ const Shell: React.FC<{ title: string; subtitle: string; children: React.ReactNo
 
 export const ForgotPasswordForm: React.FC<{
   title: string
-  collection: 'crm-accounts' | 'client-accounts'
+  /** This area's own forgot-password route. */
+  endpoint: string
   loginPath: string
-}> = ({ title, collection, loginPath }) => {
+}> = ({ title, endpoint, loginPath }) => {
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
 
@@ -57,7 +58,7 @@ export const ForgotPasswordForm: React.FC<{
 
     // The response is ignored on purpose — see the note above. A failure here
     // must look identical to a success.
-    await fetch(`/api/${collection}/forgot-password`, {
+    await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
@@ -119,7 +120,7 @@ export const ForgotPasswordForm: React.FC<{
 
 export const ResetPasswordForm: React.FC<{
   title: string
-  /** This area's own reset route — Payload's would set the shared cookie. */
+  /** This area's own reset route. */
   resetEndpoint: string
   loginPath: string
   forgotPath: string

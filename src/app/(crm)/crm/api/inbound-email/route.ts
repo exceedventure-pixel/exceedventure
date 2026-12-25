@@ -1,5 +1,4 @@
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { systemDb } from '@/db/store'
 import { notifyStaff } from '@/crm/notify'
 import { fetchReceivedEmail, verifyInboundSignature } from '@/crm/email'
 
@@ -79,7 +78,7 @@ const mailboxFor = (to: string): string => {
  * Two ways in, and at least one must be configured.
  *
  * A Resend signing secret is checked first and is the stronger of the two — it
- * covers the body and a timestamp, so an edited or replayed payload fails. The
+ * covers the body and a timestamp, so an edited or replayed message fails. The
  * shared token stays for providers that do not sign, and so that switching
  * between them is not a flag day.
  */
@@ -173,29 +172,25 @@ export async function POST(req: Request) {
     return Response.json({ message: 'Missing sender or body.' }, { status: 400 })
   }
 
-  const payload = await getPayload({ config: configPromise })
-
   try {
     // Ignore a repeat delivery of the same message — providers retry.
     if (externalId) {
-      const seen = await payload.find({
+      const seen = await systemDb.find({
         collection: 'messages',
         where: { externalId: { equals: externalId } },
         limit: 1,
         depth: 0,
-        overrideAccess: true,
       })
       if (seen.docs.length > 0) return Response.json({ ok: true, duplicate: true })
     }
 
     // Match the sender to a client only to file the thread correctly. This
     // grants nothing — it cannot make the message look like it came from staff.
-    const account = await payload.find({
+    const account = await systemDb.find({
       collection: 'client-accounts',
       where: { email: { equals: fromEmail } },
       limit: 1,
       depth: 0,
-      overrideAccess: true,
     })
     const clientId =
       account.docs[0] && typeof account.docs[0].client === 'object'
@@ -216,15 +211,12 @@ export async function POST(req: Request) {
      * reply with a mangled or empty subject belongs on a thread rather than in
      * a new one of its own.
      */
-    const existing = await payload.find({
+    const existing = await systemDb.find({
       collection: 'conversations',
-      where: clientId
-        ? { client: { equals: clientId } }
-        : { contactEmail: { equals: fromEmail } },
+      where: clientId ? { client: { equals: clientId } } : { contactEmail: { equals: fromEmail } },
       sort: '-lastMessageAt',
       limit: 20,
       depth: 0,
-      overrideAccess: true,
     })
 
     const key = threadKey(subject)
@@ -233,7 +225,7 @@ export async function POST(req: Request) {
 
     let conversationId = matched?.id
     if (conversationId) {
-      await payload.update({
+      await systemDb.update({
         collection: 'conversations',
         id: conversationId,
         data: {
@@ -242,11 +234,10 @@ export async function POST(req: Request) {
           unread: true,
           // A reply pulls the thread back out of archive.
           folder: 'inbox',
-        } as never,
-        overrideAccess: true,
+        },
       })
     } else {
-      const created = await payload.create({
+      const created = await systemDb.create({
         collection: 'conversations',
         data: {
           subject: subject || '(no subject)',
@@ -258,13 +249,12 @@ export async function POST(req: Request) {
           unread: true,
           lastMessageAt: now,
           lastMessagePreview: preview,
-        } as never,
-        overrideAccess: true,
+        },
       })
       conversationId = created.id
     }
 
-    await payload.create({
+    await systemDb.create({
       collection: 'messages',
       data: {
         conversation: conversationId,
@@ -278,13 +268,11 @@ export async function POST(req: Request) {
         toEmail,
         externalId,
         readByStaff: false,
-      } as never,
-      overrideAccess: true,
+      },
     })
 
     void notifyStaff(
       {
-        payload,
         type: 'messageReceived',
         title: `New mail from ${displayName(fromRaw) || fromEmail}`,
         message: preview,
@@ -300,9 +288,7 @@ export async function POST(req: Request) {
 
     return Response.json({ ok: true, conversation: conversationId })
   } catch (err) {
-    payload.logger.error(
-      `inbound email failed: ${err instanceof Error ? err.message : String(err)}`,
-    )
+    console.error(`inbound email failed: ${err instanceof Error ? err.message : String(err)}`)
     // 500 so the provider retries rather than dropping the mail.
     return Response.json({ message: 'Could not record message.' }, { status: 500 })
   }

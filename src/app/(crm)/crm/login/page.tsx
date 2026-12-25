@@ -1,6 +1,6 @@
 import React from 'react'
 import { redirect } from 'next/navigation'
-import { getAccount } from '@/crm/auth'
+import { currentAccount } from '@/crm/session'
 import { LoginForm } from '@/crm/LoginForm'
 import { googleConfigured } from '@/crm/google'
 
@@ -10,7 +10,7 @@ export default async function CrmLogin({
 }: {
   searchParams: Promise<{ error?: string }>
 }) {
-  if (await getAccount('crm-accounts')) redirect('/crm')
+  if (await currentAccount('crm-accounts')) redirect('/crm')
   const { error } = await searchParams
 
   return (

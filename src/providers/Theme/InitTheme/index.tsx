@@ -26,6 +26,15 @@ export const InitTheme: React.FC = () => {
       return theme === 'light' || theme === 'dark'
     }
 
+    // Carries over a choice saved under the name this used before 2027.
+    var saved = window.localStorage.getItem('payload-theme')
+    if (saved) {
+      if (!window.localStorage.getItem('${themeLocalStorageKey}')) {
+        window.localStorage.setItem('${themeLocalStorageKey}', saved)
+      }
+      window.localStorage.removeItem('payload-theme')
+    }
+
     var themeToSet = '${defaultTheme}'
     var preference = window.localStorage.getItem('${themeLocalStorageKey}')
 

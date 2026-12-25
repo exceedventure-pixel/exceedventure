@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { getTestimonials } from '@/utilities/getTestimonials'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { generatePageMeta } from '@/utilities/generateMeta'
@@ -21,18 +20,15 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('home').catch(() => null)
   // A bare title: buildTitle appends the "%s | Exceed Venture" template.
   return generatePageMeta({
     slug: '/',
-    seoDoc,
-    fallbackTitle: 'Web Systems, Media & Branding Company in Bangladesh',
+    title: 'Web Systems, Media & Branding Company in Bangladesh',
   })
 }
 
 export default async function HomePage() {
-  const [seoDoc, testimonials, { whatsappHref }] = await Promise.all([
-    getPageSEO('home').catch(() => null),
+  const [testimonials, { whatsappHref }] = await Promise.all([
     getTestimonials(),
     getSiteSettings(),
   ])
@@ -44,8 +40,8 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{
           __html: jsonLdScript([
             webPageSchema({
-              name: seoDoc?.meta?.title ?? siteConfig.seo.defaultTitle,
-              description: seoDoc?.meta?.description ?? siteConfig.seo.defaultDescription,
+              name: siteConfig.seo.defaultTitle,
+              description: siteConfig.seo.defaultDescription,
               url: siteConfig.url,
             }),
             breadcrumbSchema([{ name: 'Home', href: '/' }]),

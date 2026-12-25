@@ -19,7 +19,7 @@ import { CardGrid, ProjectCard } from '@/crm/ui/cards'
 import { ProjectForm } from '@/crm/ui/forms'
 import { ProjectStatusControl } from '@/crm/ui/decisions'
 import { relId, relName } from '@/crm/parse'
-import type { Where } from 'payload'
+import type { Where } from '@/db/types'
 
 /** Every project, filterable by the stage it is sitting in. */
 
@@ -43,7 +43,7 @@ export default async function ProjectsPage({
   const page = Math.max(1, Number(pageParam) || 1)
   // Cards are the default; only an explicit `?view=list` switches to the table.
   const asCards = view !== 'list'
-  const { payload, user, as } = await crmQuery()
+  const { db, user } = await crmQuery()
 
   const filters: Where[] = []
   // "Open" is the everyday view — everything not finished or abandoned.
@@ -52,16 +52,15 @@ export default async function ProjectsPage({
   if (q) filters.push({ or: [{ name: { like: q } }, { code: { like: q } }] })
 
   const [projects, clientList] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'projects',
       where: filters.length ? { and: filters } : undefined,
       limit: PAGE_SIZE,
       page,
       sort: '-updatedAt',
       depth: 1,
-      ...as,
     }),
-    payload.find({ collection: 'clients', limit: 200, sort: 'name', depth: 0, ...as }),
+    db.find({ collection: 'clients', limit: 200, sort: 'name', depth: 0 }),
   ])
 
   const clientOptions = clientList.docs.map((c) => ({ label: c.name, value: String(c.id) }))

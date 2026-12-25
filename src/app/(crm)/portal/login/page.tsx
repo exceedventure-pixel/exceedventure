@@ -1,6 +1,6 @@
 import React from 'react'
 import { redirect } from 'next/navigation'
-import { getAccount } from '@/crm/auth'
+import { currentAccount } from '@/crm/session'
 import { LoginForm } from '@/crm/LoginForm'
 import { googleConfigured } from '@/crm/google'
 
@@ -10,7 +10,7 @@ export default async function PortalLogin({
 }: {
   searchParams: Promise<{ error?: string; mode?: string }>
 }) {
-  if (await getAccount('client-accounts')) redirect('/portal')
+  if (await currentAccount('client-accounts')) redirect('/portal')
   const { error, mode } = await searchParams
 
   return (

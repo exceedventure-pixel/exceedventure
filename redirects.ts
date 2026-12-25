@@ -69,6 +69,14 @@ export const redirects: NextConfig['redirects'] = async () => {
     p('/pricing', '/packages'),
     p('/resources/:path*', '/'),
 
+    // The blog never had a post
+    p('/blog/:path*', '/'),
+    p('/search', '/'),
+    p('/posts-sitemap.xml', '/pages-sitemap.xml'),
+
+    // The old admin panel
+    { source: '/admin/:path*', destination: '/crm', permanent: false },
+
     // Divisions: the misspelled URL, and the old overview page
     p('/creata-content', '/create-a-content'),
     p('/ventures', '/services'),

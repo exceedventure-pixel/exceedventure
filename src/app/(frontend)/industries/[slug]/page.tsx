@@ -24,9 +24,10 @@ import { cardHover, cardSurface } from '@/components/Catalog/styles'
  * Content lives in src/config/catalog.ts (INDUSTRIES).
  */
 
-export const dynamicParams = false
 export const revalidate = 3600
 
+// Not `dynamicParams = false`: with it, clearing the cache from the CRM turns
+// every one of these pages into a 404. Unknown slugs reach notFound() below.
 export function generateStaticParams() {
   return INDUSTRIES.map((i) => ({ slug: i.slug }))
 }
@@ -39,8 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!industry) return {}
   return generatePageMeta({
     slug: `industries/${industry.slug}`,
-    fallbackTitle: industry.name,
-    fallbackDescription: industry.hero.sub,
+    title: industry.name,
+    description: industry.hero.sub,
     noindex: !industry.live,
   })
 }

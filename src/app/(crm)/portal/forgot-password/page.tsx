@@ -6,7 +6,7 @@ export default function ForgotPassword() {
   return (
     <ForgotPasswordForm
       title="Client Dashboard"
-      collection="client-accounts"
+      endpoint="/portal/api/forgot-password"
       loginPath="/portal/login"
     />
   )

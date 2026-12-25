@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { LetsTalkSection } from '@/components/LetsTalk'
@@ -13,12 +12,10 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('work').catch(() => null)
   return generatePageMeta({
     slug: 'work',
-    seoDoc,
-    fallbackTitle: 'Our Work',
-    fallbackDescription:
+    title: 'Our Work',
+    description:
       'Websites, ecommerce systems, video, photography and branding for clients in Bangladesh and the UK.',
   })
 }

@@ -28,9 +28,10 @@ import { cardSurface } from '@/components/Catalog/styles'
  * Content lives in src/config/catalog.ts (SERVICES).
  */
 
-export const dynamicParams = false
 export const revalidate = 3600
 
+// Not `dynamicParams = false`: with it, clearing the cache from the CRM turns
+// every one of these pages into a 404. Unknown slugs reach notFound() below.
 export function generateStaticParams() {
   return SERVICES.map((s) => ({ slug: s.slug }))
 }
@@ -43,8 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!service) return {}
   return generatePageMeta({
     slug: `services/${service.slug}`,
-    fallbackTitle: service.name,
-    fallbackDescription: service.hero.sub,
+    title: service.name,
+    description: service.hero.sub,
   })
 }
 

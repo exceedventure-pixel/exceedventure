@@ -1,10 +1,8 @@
 import { test, expect } from '@playwright/test'
 
-const BASE = 'http://localhost:3000'
-
 test.describe('Frontend', () => {
   test('home page names the company and links to its three divisions', async ({ page }) => {
-    await page.goto(BASE)
+    await page.goto('/')
     await expect(page).toHaveTitle(/Exceed Venture/)
     await expect(page.locator('h1')).toHaveCount(1)
     await expect(page.getByRole('heading', { name: 'A look at what we make' })).toBeVisible()
@@ -22,16 +20,38 @@ test.describe('Frontend', () => {
     ['/automation-ai/workflow-automation', '/services/lead-automation'],
   ]) {
     test(`${from} redirects to ${to}`, async ({ request }) => {
-      const res = await request.get(BASE + from, { maxRedirects: 0 })
+      const res = await request.get(from, { maxRedirects: 0 })
       expect(res.status()).toBe(308)
       expect(res.headers().location).toContain(to)
     })
   }
 
   test('industries without client work are kept out of search', async ({ page }) => {
-    await page.goto(`${BASE}/industries/ngos-development`)
+    await page.goto(`/industries/ngos-development`)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    await page.goto(`${BASE}/industries/energy-solar`)
+    await page.goto(`/industries/energy-solar`)
     await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/)
+  })
+
+  test('addresses from the old site still lead somewhere', async ({ request }) => {
+    for (const [from, to] of [
+      ['/admin', '/crm'],
+      ['/admin/login', '/crm'],
+      ['/blog', '/'],
+      ['/blog/some-post', '/'],
+    ]) {
+      const res = await request.get(from!, { maxRedirects: 0 })
+      expect([307, 308], from).toContain(res.status())
+      expect(res.headers().location, from).toContain(to)
+    }
+    expect((await request.get('/api/users')).status()).toBe(404)
+  })
+
+  test('every page in the sitemap opens', async ({ request }) => {
+    expect(await (await request.get('/sitemap.xml')).text()).toContain('/pages-sitemap.xml')
+    const xml = await (await request.get('/pages-sitemap.xml')).text()
+    const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]!).pathname)
+    expect(paths.length).toBeGreaterThan(30)
+    for (const path of paths) expect((await request.get(path)).status(), path).toBe(200)
   })
 })

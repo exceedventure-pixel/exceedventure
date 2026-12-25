@@ -1,4 +1,3 @@
-import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -12,25 +11,10 @@ const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   : process.env.__NEXT_PRIVATE_ORIGIN || 'http://localhost:3000'
 
 const nextConfig: NextConfig = {
-  // Temporarily required on Windows until Next.js fixes Turbopack Sass resolution.
-  // See: https://github.com/vercel/next.js/issues/86431
-  sassOptions: {
-    loadPaths: ['./node_modules/@payloadcms/ui/dist/scss/'],
-  },
   images: {
     localPatterns: [
       {
-        pathname: '/api/media/file/**',
-      },
-      {
         pathname: '/assets/**',
-      },
-      // Uploads land in public/media, so they are also reachable at /media/… —
-      // which is the URL the S3 plugin builds whenever S3_PUBLIC_URL is empty.
-      // Without this, next/image *throws* on such a src and takes the whole
-      // page down rather than just failing to load one image.
-      {
-        pathname: '/media/**',
       },
     ],
     // Our own brand assets include trusted inline SVGs (logos, venture marks).
@@ -46,22 +30,7 @@ const nextConfig: NextConfig = {
           protocol: url.protocol.replace(':', '') as 'http' | 'https',
         }
       }),
-      // Cloudflare R2 public buckets (*.r2.dev)
-      { hostname: '*.r2.dev', protocol: 'https' as const },
-      // Custom R2 domain — set S3_CDN_HOSTNAME if you point a custom domain at R2
-      ...(process.env.S3_CDN_HOSTNAME
-        ? [{ hostname: process.env.S3_CDN_HOSTNAME, protocol: 'https' as const }]
-        : []),
     ],
-  },
-  webpack: (webpackConfig) => {
-    webpackConfig.resolve.extensionAlias = {
-      '.cjs': ['.cts', '.cjs'],
-      '.js': ['.ts', '.tsx', '.js', '.jsx'],
-      '.mjs': ['.mts', '.mjs'],
-    }
-
-    return webpackConfig
   },
   reactStrictMode: true,
   redirects,
@@ -70,4 +39,4 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+export default nextConfig

@@ -3,18 +3,15 @@ import type { ShowcaseItem } from './types'
 /**
  * The website showcase — hard-coded.
  *
- * This section used to be driven by the `website-showcase` collection in the
- * admin, read through `getWebsiteShowcase`. It is a list of six client sites
- * that changes a couple of times a year and needs a screenshot per entry that
- * can only be produced on a machine with Chromium — so the CMS round-trip
- * bought nothing. The list now lives here and the posters live in
+ * Six client sites that change a couple of times a year, each with a screenshot
+ * taken by hand, so the list lives here and the posters live in
  * `public/assets/showcase/`.
  *
  * To change what shows on the homepage, edit this array and commit. To refresh
  * a screenshot: capture the site full-page at 1440px wide, drop the JPG into
  * `public/assets/showcase/`, and update `posterHeight` to the new pixel height.
  *
- * Field notes (mirrors what `getWebsiteShowcase` used to compute):
+ * Field notes :
  *  - `host` / `displayUrl` — the card's link target and fake address bar.
  *  - `posterHeight` — the poster's real pixel height at 1440px wide. The card
  *    scrolls exactly this far when it is showing the screenshot rather than the

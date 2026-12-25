@@ -9,14 +9,13 @@ import {
   Row,
   Cell,
   Badge,
-  toneFor,
   humanise,
   EmptyState,
   DateText,
 } from '@/crm/ui/primitives'
 import { SearchBox, FilterTabs, Pager } from '@/crm/ui/Filters'
 import { EnquiryStatusControl, ENQUIRY_KINDS } from '@/crm/ui/EnquiryControls'
-import type { Where } from 'payload'
+import type { Where } from '@/db/types'
 
 /**
  * Everything the public site sends in — contact forms and quick messages today,
@@ -54,7 +53,7 @@ export default async function EnquiriesPage({
 }) {
   const { q, status, kind, page: pageParam } = await searchParams
   const page = Math.max(1, Number(pageParam) || 1)
-  const { payload, as } = await crmQuery()
+  const { db } = await crmQuery()
 
   const filters: Where[] = []
   if (status) filters.push({ status: { equals: status } })
@@ -72,17 +71,16 @@ export default async function EnquiriesPage({
   }
 
   const [enquiries, everything] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'enquiries',
       where: filters.length ? { and: filters } : undefined,
       limit: PAGE_SIZE,
       page,
       sort: '-createdAt',
       depth: 0,
-      ...as,
     }),
     // Headline figures reflect the whole pipeline, not the filtered page.
-    payload.find({ collection: 'enquiries', limit: 1000, pagination: false, depth: 0, ...as }),
+    db.find({ collection: 'enquiries', limit: 1000, pagination: false, depth: 0 }),
   ])
 
   const count = (predicate: (s?: string | null) => boolean) =>
@@ -133,9 +131,7 @@ export default async function EnquiriesPage({
         />
       ) : (
         <>
-          <Table
-            headers={['Type', 'From', 'About', 'Received', 'Status']}
-          >
+          <Table headers={['Type', 'From', 'About', 'Received', 'Status']}>
             {enquiries.docs.map((e) => (
               <Row key={e.id}>
                 <Cell>
@@ -152,9 +148,7 @@ export default async function EnquiriesPage({
                   )}
                 </Cell>
                 <Cell muted className="max-w-md">
-                  <span className="line-clamp-2">
-                    {e.subject || e.message || '—'}
-                  </span>
+                  <span className="line-clamp-2">{e.subject || e.message || '—'}</span>
                 </Cell>
                 <Cell muted>
                   <DateText value={e.createdAt} />

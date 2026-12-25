@@ -1,5 +1,4 @@
 import React from 'react'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { crmQuery, isWideStaffUser } from '@/crm/data'
 import {
@@ -29,40 +28,35 @@ import { relId, relName } from '@/crm/parse'
 /** One project: scope, the people on it, its task board and what it has shipped. */
 export default async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const { payload, user, as } = await crmQuery()
+  const { db, user } = await crmQuery()
 
-  const project = await payload
-    .findByID({ collection: 'projects', id, depth: 1, ...as })
-    .catch(() => null)
+  const project = await db.findByID({ collection: 'projects', id, depth: 1 }).catch(() => null)
   if (!project) notFound()
 
   const clientId = relId(project.client)
 
   const [tasks, team, resources, invoices] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'tasks',
       where: { project: { equals: id } },
       limit: 200,
       sort: 'dueDate',
       depth: 1,
-      ...as,
     }),
-    payload.find({ collection: 'crm-accounts', limit: 100, sort: 'name', depth: 0, ...as }),
-    payload.find({
+    db.find({ collection: 'crm-accounts', limit: 100, sort: 'name', depth: 0 }),
+    db.find({
       collection: 'resources',
       where: { project: { equals: id } },
       limit: 50,
       sort: 'order',
       depth: 0,
-      ...as,
     }),
-    payload.find({
+    db.find({
       collection: 'invoices',
       where: { project: { equals: id } },
       limit: 50,
       sort: '-issueDate',
       depth: 0,
-      ...as,
     }),
   ])
 
@@ -70,8 +64,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
   const wide = isWideStaffUser(user)
 
   const assigned = (project.assignedTo ?? []).map((a) => relId(a)).filter(Boolean) as (
-    | string
-    | number
+    string | number
   )[]
   const assignedNames = team.docs
     .filter((m) => assigned.some((a) => String(a) === String(m.id)))
@@ -93,7 +86,11 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
           { label: project.name },
         ]}
         title={project.name}
-        description={project.code ? `${project.code}${project.summary ? ` · ${project.summary}` : ''}` : project.summary || undefined}
+        description={
+          project.code
+            ? `${project.code}${project.summary ? ` · ${project.summary}` : ''}`
+            : project.summary || undefined
+        }
         action={
           <div className="flex flex-wrap items-center gap-2">
             {wide && (
@@ -133,7 +130,9 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           label="Status"
-          value={<ProjectStatusControl id={project.id} status={String(project.status ?? 'notStarted')} />}
+          value={
+            <ProjectStatusControl id={project.id} status={String(project.status ?? 'notStarted')} />
+          }
         />
         <StatCard label="Value" value={<Money minor={project.value} />} />
         <StatCard
@@ -147,7 +146,11 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
         <StatCard
           label="Tasks done"
           value={`${done}/${tasks.totalDocs}`}
-          hint={tasks.totalDocs > 0 ? `${Math.round((done / tasks.totalDocs) * 100)}% complete` : undefined}
+          hint={
+            tasks.totalDocs > 0
+              ? `${Math.round((done / tasks.totalDocs) * 100)}% complete`
+              : undefined
+          }
         />
       </div>
 

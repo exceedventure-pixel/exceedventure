@@ -12,11 +12,11 @@ import { relId } from '@/crm/parse'
  * item in a flat list".
  */
 export default async function PortalResources() {
-  const { payload, as } = await portalQuery()
+  const { db } = await portalQuery()
 
   const [resources, projects] = await Promise.all([
-    payload.find({ collection: 'resources', limit: 200, sort: 'order', depth: 0, ...as }),
-    payload.find({ collection: 'projects', limit: 100, depth: 0, ...as }),
+    db.find({ collection: 'resources', limit: 200, sort: 'order', depth: 0 }),
+    db.find({ collection: 'projects', limit: 100, depth: 0 }),
   ])
 
   const projectName = new Map(projects.docs.map((p) => [String(p.id), p.name]))
@@ -35,7 +35,11 @@ export default async function PortalResources() {
 
   return (
     <>
-      <PageHeader icon={<Library />} title="Resources" description="Files, folders and links we have shared." />
+      <PageHeader
+        icon={<Library />}
+        title="Resources"
+        description="Files, folders and links we have shared."
+      />
 
       {resources.docs.length === 0 ? (
         <EmptyState

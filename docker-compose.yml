@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   app:
     build:
@@ -18,6 +16,7 @@ services:
     image: postgres:16-alpine
     ports:
       - '5432:5432'
+    # Existing volumes were created with these names, so they stay.
     environment:
       POSTGRES_USER: payload
       POSTGRES_PASSWORD: payload

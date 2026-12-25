@@ -12,24 +12,27 @@ import { ProfileForm, PasswordForm } from '@/crm/ui/forms'
  * that boundary visible rather than mysterious.
  */
 export default async function CrmAccountPage() {
-  const { payload, user, as } = await crmQuery()
+  const { db, user } = await crmQuery()
   if (!user) return null
 
-  const me = await payload.findByID({
+  const me = await db.findByID({
     collection: 'crm-accounts',
     id: user.id,
     depth: 0,
-    ...as,
   })
 
   const [assignedClients, assignedProjects] = await Promise.all([
-    payload.count({ collection: 'clients', where: { assignedTo: { contains: user.id } }, ...as }),
-    payload.count({ collection: 'projects', where: { assignedTo: { contains: user.id } }, ...as }),
+    db.count({ collection: 'clients', where: { assignedTo: { contains: user.id } } }),
+    db.count({ collection: 'projects', where: { assignedTo: { contains: user.id } } }),
   ])
 
   return (
     <>
-      <PageHeader icon={<CircleUser />} title="My account" description="Your profile and sign-in details." />
+      <PageHeader
+        icon={<CircleUser />}
+        title="My account"
+        description="Your profile and sign-in details."
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">

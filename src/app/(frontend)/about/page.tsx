@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import React from 'react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { jsonLdScript, webPageSchema, breadcrumbSchema } from '@/utilities/jsonld'
@@ -18,15 +17,16 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('about').catch(() => null)
-  return generatePageMeta({ slug: 'about', seoDoc, fallbackTitle: 'About Us' })
+  return generatePageMeta({
+    slug: 'about',
+    title: 'About Us',
+    description:
+      'Exceed Venture is the company behind Softal Core, Create a Content and Corporate Crafts, working with businesses in Bangladesh and the UK.',
+  })
 }
 
 export default async function AboutPage() {
-  const [seoDoc, { whatsappHref }] = await Promise.all([
-    getPageSEO('about').catch(() => null),
-    getSiteSettings(),
-  ])
+  const { whatsappHref } = await getSiteSettings()
 
   return (
     <>
@@ -35,8 +35,8 @@ export default async function AboutPage() {
         dangerouslySetInnerHTML={{
           __html: jsonLdScript([
             webPageSchema({
-              name: seoDoc?.meta?.title ?? `About Us`,
-              description: seoDoc?.meta?.description ?? siteConfig.seo.defaultDescription,
+              name: `About Us`,
+              description: siteConfig.seo.defaultDescription,
               url: `${siteConfig.url}/about`,
               type: 'AboutPage',
             }),

@@ -1,4 +1,5 @@
-import type { Payload } from 'payload'
+import { systemDb } from '@/db/store'
+import type { NotificationType } from '@/db/types'
 import { sendEmail, type EmailTemplate } from './email'
 
 /**
@@ -8,40 +9,20 @@ import { sendEmail, type EmailTemplate } from './email'
  * admin, wrote a Firestore doc for each and POSTed an email per admin, all from
  * whichever client happened to trigger the event. That put the recipient list in
  * the hands of the sender, and meant a client could address a notification to
- * anyone by editing the payload. Here it runs on the server, and every function
+ * anyone by editing the request. Here it runs on the server, and every function
  * decides its own recipients from the database.
  *
  * Two invariants:
  *
  *   - **Nothing here throws.** A failed notification must never roll back the
  *     approval, invoice or message that caused it. Every entry point is wrapped.
- *   - **`overrideAccess: true` is deliberate.** These writes are the system
+ *   - **`systemDb` is deliberate.** These writes are the system
  *     speaking, not the signed-in account: a client's message has to create a
  *     notification addressed to *staff*, which their own permissions rightly
  *     forbid. The recipient is always computed here, never taken from a request.
  */
 
-type NotificationType =
-  | 'general'
-  | 'projectRequested'
-  | 'projectApproved'
-  | 'projectDeclined'
-  | 'projectCreated'
-  | 'projectStatusChanged'
-  | 'taskAdded'
-  | 'taskUpdated'
-  | 'invoiceIssued'
-  | 'invoiceUpdated'
-  | 'paymentRecorded'
-  | 'accessRequested'
-  | 'accessApproved'
-  | 'accessRejected'
-  | 'deletionRequested'
-  | 'messageReceived'
-  | 'resourceShared'
-
 type Base = {
-  payload: Payload
   type: NotificationType
   title: string
   message?: string
@@ -49,24 +30,25 @@ type Base = {
   meta?: Record<string, unknown>
 }
 
-const log = (payload: Payload, err: unknown, what: string) => {
-  payload.logger.error(`[notify] ${what}: ${err instanceof Error ? err.message : String(err)}`)
+const log = (err: unknown, what: string) => {
+  console.error(`[notify] ${what}: ${err instanceof Error ? err.message : String(err)}`)
 }
 
 // ── Writing rows ─────────────────────────────────────────────────────────────
 
 const createFor = async (
-  { payload, type, title, message, link, meta }: Base,
-  recipient: { recipientType: 'staff'; staffRecipient: string | number } | { recipientType: 'client'; clientRecipient: string | number },
+  { type, title, message, link, meta }: Base,
+  recipient:
+    | { recipientType: 'staff'; staffRecipient: string | number }
+    | { recipientType: 'client'; clientRecipient: string | number },
 ) => {
   try {
-    await payload.create({
+    await systemDb.create({
       collection: 'notifications',
-      data: { type, title, message, link, meta, read: false, ...recipient } as never,
-      overrideAccess: true,
+      data: { type, title, message, link, meta, read: false, ...recipient },
     })
   } catch (err) {
-    log(payload, err, `create ${type}`)
+    log(err, `create ${type}`)
   }
 }
 
@@ -77,37 +59,35 @@ const createFor = async (
  * manager runs clients day to day and is exactly who should see a new signup.
  * Paused accounts are excluded — a suspended teammate should not be emailed.
  */
-const decisionMakers = async (payload: Payload) => {
+const decisionMakers = async () => {
   try {
-    const res = await payload.find({
+    const res = await systemDb.find({
       collection: 'crm-accounts',
       where: { and: [{ role: { in: ['admin', 'manager'] } }, { isPaused: { not_equals: true } }] },
       limit: 100,
       depth: 0,
       pagination: false,
-      overrideAccess: true,
     })
     return res.docs
   } catch (err) {
-    log(payload, err, 'load staff recipients')
+    log(err, 'load staff recipients')
     return []
   }
 }
 
 /** The portal logins for a company, so a client-facing event reaches a person. */
-const accountsForClient = async (payload: Payload, clientId: string | number) => {
+const accountsForClient = async (clientId: string | number) => {
   try {
-    const res = await payload.find({
+    const res = await systemDb.find({
       collection: 'client-accounts',
       where: { and: [{ client: { equals: clientId } }, { approvalStatus: { equals: 'active' } }] },
       limit: 50,
       depth: 0,
       pagination: false,
-      overrideAccess: true,
     })
     return res.docs
   } catch (err) {
-    log(payload, err, 'load client recipients')
+    log(err, 'load client recipients')
     return []
   }
 }
@@ -119,13 +99,11 @@ export const notifyStaff = async (
   base: Omit<Base, 'type'> & { type: NotificationType },
   email?: EmailTemplate,
 ): Promise<void> => {
-  const team = await decisionMakers(base.payload)
+  const team = await decisionMakers()
   if (team.length === 0) return
 
   await Promise.all(
-    team.map((member) =>
-      createFor(base, { recipientType: 'staff', staffRecipient: member.id }),
-    ),
+    team.map((member) => createFor(base, { recipientType: 'staff', staffRecipient: member.id })),
   )
 
   if (email) {
@@ -141,7 +119,7 @@ export const notifyClient = async (
   base: Omit<Base, 'type'> & { type: NotificationType; clientId: string | number },
   email?: (recipientName?: string) => EmailTemplate,
 ): Promise<void> => {
-  const accounts = await accountsForClient(base.payload, base.clientId)
+  const accounts = await accountsForClient(base.clientId)
   if (accounts.length === 0) return
 
   await Promise.all(
@@ -174,12 +152,11 @@ export const notifyAccount = async (
 
 /** Unread count for the bell. Returns 0 rather than failing the page render. */
 export const unreadCount = async (
-  payload: Payload,
   side: 'staff' | 'client',
   accountId: string | number,
 ): Promise<number> => {
   try {
-    const res = await payload.count({
+    const res = await systemDb.count({
       collection: 'notifications',
       where: {
         and: [
@@ -189,7 +166,6 @@ export const unreadCount = async (
             : { clientRecipient: { equals: accountId } },
         ],
       },
-      overrideAccess: true,
     })
     return res.totalDocs
   } catch {

@@ -22,11 +22,11 @@ import { relId } from '@/crm/parse'
  * so "have we paid this?" was a question for email.
  */
 export default async function PortalInvoices() {
-  const { payload, as } = await portalQuery()
+  const { db } = await portalQuery()
 
   const [invoices, payments] = await Promise.all([
-    payload.find({ collection: 'invoices', limit: 100, sort: '-issueDate', depth: 0, ...as }),
-    payload.find({ collection: 'payments', limit: 200, sort: '-paidAt', depth: 0, ...as }),
+    db.find({ collection: 'invoices', limit: 100, sort: '-issueDate', depth: 0 }),
+    db.find({ collection: 'payments', limit: 200, sort: '-paidAt', depth: 0 }),
   ])
 
   const paidByInvoice = new Map<string, number>()
@@ -55,7 +55,10 @@ export default async function PortalInvoices() {
 
       <section className="mt-8">
         {invoices.docs.length === 0 ? (
-          <EmptyState title="No invoices yet" description="Invoices will appear here when issued." />
+          <EmptyState
+            title="No invoices yet"
+            description="Invoices will appear here when issued."
+          />
         ) : (
           <Table headers={['Number', 'Status', 'Issued', 'Due', 'Paid', 'Total']}>
             {invoices.docs.map((i) => {

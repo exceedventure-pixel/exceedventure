@@ -139,7 +139,7 @@ export const HeaderClient: React.FC<{ channels: ContactChannels }> = ({ channels
 
           {/* Hamburger on mobile only; desktop has the full inline nav. */}
           <div className="lg:hidden">
-            <MobileMenu />
+            <MobileMenu email={channels.email} />
           </div>
         </div>
       </div>

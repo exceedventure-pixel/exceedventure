@@ -23,26 +23,24 @@ import { RequestProjectForm } from '@/crm/ui/forms'
  * in SQL — this page cannot show another company's data even by mistake.
  */
 export default async function PortalOverview() {
-  const { payload, user, as } = await portalQuery()
+  const { db, user } = await portalQuery()
 
   const [projects, invoices, requests, messages] = await Promise.all([
-    payload.find({ collection: 'projects', limit: 5, sort: '-updatedAt', depth: 0, ...as }),
-    payload.find({ collection: 'invoices', limit: 100, sort: '-issueDate', depth: 0, ...as }),
-    payload.find({
+    db.find({ collection: 'projects', limit: 5, sort: '-updatedAt', depth: 0 }),
+    db.find({ collection: 'invoices', limit: 100, sort: '-issueDate', depth: 0 }),
+    db.find({
       collection: 'project-requests',
       where: { status: { in: ['new', 'review'] } },
       limit: 5,
       sort: '-createdAt',
       depth: 0,
-      ...as,
     }),
-    payload.find({
+    db.find({
       collection: 'messages',
       where: { authorType: { equals: 'staff' } },
       limit: 1,
       sort: '-createdAt',
       depth: 0,
-      ...as,
     }),
   ])
 
@@ -128,7 +126,10 @@ export default async function PortalOverview() {
             {projects.docs.map((p) => (
               <tr key={p.id} className="hover:bg-muted/40">
                 <td className="px-4 py-2.5">
-                  <Link href={`/portal/projects/${p.id}`} className="font-medium hover:text-primary">
+                  <Link
+                    href={`/portal/projects/${p.id}`}
+                    className="font-medium hover:text-primary"
+                  >
                     {p.name}
                   </Link>
                 </td>
@@ -152,7 +153,10 @@ export default async function PortalOverview() {
           </Link>
         </div>
         {invoices.docs.length === 0 ? (
-          <EmptyState title="No invoices yet" description="Invoices will appear here when issued." />
+          <EmptyState
+            title="No invoices yet"
+            description="Invoices will appear here when issued."
+          />
         ) : (
           <Table headers={['Number', 'Status', 'Due', 'Total']}>
             {invoices.docs.slice(0, 5).map((i) => (

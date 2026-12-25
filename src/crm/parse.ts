@@ -64,7 +64,7 @@ export const relName = (value: unknown, field = 'name'): string => {
  * Formats minor units for an email or a toast, where JSX is not available.
  *
  * `currency` takes null as well as undefined because that is what an optional
- * Payload text field hands back.
+ * text column hands back.
  */
 export const formatMoney = (minor?: number | null, currency?: string | null): string =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency || 'GBP' }).format(

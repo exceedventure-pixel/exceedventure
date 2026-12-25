@@ -3,7 +3,6 @@ import Link from 'next/link'
 import React from 'react'
 import { ArrowRight } from 'lucide-react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { LetsTalkSection } from '@/components/LetsTalk'
@@ -16,12 +15,10 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('packages').catch(() => null)
   return generatePageMeta({
     slug: 'packages',
-    seoDoc,
-    fallbackTitle: 'Packages',
-    fallbackDescription:
+    title: 'Packages',
+    description:
       'Monthly packages for social media, content, ads, virtual assistants and website care, plus fixed packages for websites, event coverage and brand starters.',
   })
 }

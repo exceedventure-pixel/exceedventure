@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { jsonLdScript } from '@/utilities/jsonld'
 import { PageHero } from '@/components/PageHero'
@@ -11,8 +10,11 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('company/faqs').catch(() => null)
-  return generatePageMeta({ slug: 'company/faqs', seoDoc, fallbackTitle: 'FAQs' })
+  return generatePageMeta({
+    slug: 'company/faqs',
+    title: 'FAQs',
+    description: 'Find answers to common questions about our services, pricing, and processes.',
+  })
 }
 
 const faqs = [

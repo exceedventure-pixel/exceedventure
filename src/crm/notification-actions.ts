@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import type { Where } from 'payload'
+import type { Where } from '@/db/types'
 import { crmQuery, isStaffUser } from './data'
 import type { SessionCollection } from './session'
 import { fail, type ActionResult } from './parse'
@@ -18,10 +18,13 @@ import { fail, type ActionResult } from './parse'
 const scope = (user: { id: string | number } | null, staff: boolean): Where =>
   staff ? { staffRecipient: { equals: user?.id } } : { clientRecipient: { equals: user?.id } }
 
-export async function markNotificationRead(id: string, area: SessionCollection = 'crm-accounts'): Promise<ActionResult> {
+export async function markNotificationRead(
+  id: string,
+  area: SessionCollection = 'crm-accounts',
+): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery(area)
-    await payload.update({ collection: 'notifications', id, data: { read: true } as never, ...as })
+    const { db } = await crmQuery(area)
+    await db.update({ collection: 'notifications', id, data: { read: true } })
     revalidatePath('/crm')
     revalidatePath('/portal')
     return { ok: true }
@@ -30,18 +33,19 @@ export async function markNotificationRead(id: string, area: SessionCollection =
   }
 }
 
-export async function markAllNotificationsRead(area: SessionCollection = 'crm-accounts'): Promise<ActionResult> {
+export async function markAllNotificationsRead(
+  area: SessionCollection = 'crm-accounts',
+): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery(area)
+    const { db, user } = await crmQuery(area)
     if (!user) return { ok: false, message: 'Not signed in.' }
 
-    await payload.update({
+    await db.update({
       collection: 'notifications',
       where: {
         and: [scope(user, isStaffUser(user)), { read: { not_equals: true } }],
       },
-      data: { read: true } as never,
-      ...as,
+      data: { read: true },
     })
 
     revalidatePath('/crm')
@@ -54,15 +58,16 @@ export async function markAllNotificationsRead(area: SessionCollection = 'crm-ac
   }
 }
 
-export async function clearNotifications(area: SessionCollection = 'crm-accounts'): Promise<ActionResult> {
+export async function clearNotifications(
+  area: SessionCollection = 'crm-accounts',
+): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery(area)
+    const { db, user } = await crmQuery(area)
     if (!user) return { ok: false, message: 'Not signed in.' }
 
-    await payload.delete({
+    await db.delete({
       collection: 'notifications',
       where: scope(user, isStaffUser(user)),
-      ...as,
     })
 
     revalidatePath('/crm/notifications')
@@ -93,24 +98,22 @@ export async function fetchNotifications(area: SessionCollection = 'crm-accounts
   }[]
 }> {
   try {
-    const { payload, user, as } = await crmQuery(area)
+    const { db, user } = await crmQuery(area)
     if (!user) return { unread: 0, items: [] }
 
     const where = scope(user, isStaffUser(user))
 
     const [recent, unread] = await Promise.all([
-      payload.find({
+      db.find({
         collection: 'notifications',
         where,
         limit: 12,
         sort: '-createdAt',
         depth: 0,
-        ...as,
       }),
-      payload.count({
+      db.count({
         collection: 'notifications',
         where: { and: [where, { read: { not_equals: true } }] },
-        ...as,
       }),
     ])
 

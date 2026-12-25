@@ -126,7 +126,7 @@ function NavRow({ item, onClose }: { item: NavLink; onClose: () => void }) {
 // ─── Mobile menu ─────────────────────────────────────────────────────────────
 
 /** Slide-in drawer, below `lg` only. Desktop has the inline nav. */
-export const MobileMenu: React.FC = () => {
+export const MobileMenu: React.FC<{ email?: string }> = ({ email }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
@@ -217,10 +217,10 @@ export const MobileMenu: React.FC = () => {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
-                  href={`mailto:${siteConfig.contact.email}`}
+                  href={`mailto:${email}`}
                   className="-my-2 block truncate py-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  {siteConfig.contact.email}
+                  {email}
                 </a>
               </div>
             </div>

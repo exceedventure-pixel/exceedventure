@@ -6,7 +6,7 @@ export default function ForgotPassword() {
   return (
     <ForgotPasswordForm
       title="Team CRM"
-      collection="crm-accounts"
+      endpoint="/crm/api/forgot-password"
       loginPath="/crm/login"
     />
   )

@@ -1,5 +1,4 @@
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { systemDb } from '@/db/store'
 import { notifyStaff } from '@/crm/notify'
 import { sendEmail } from '@/crm/email'
 
@@ -97,10 +96,8 @@ export async function POST(req: Request) {
     if (!KNOWN.has(key) && str(value)) details[key] = str(value)
   }
 
-  const payload = await getPayload({ config: configPromise })
-
   try {
-    const enquiry = await payload.create({
+    const enquiry = await systemDb.create({
       collection: 'enquiries',
       data: {
         kind,
@@ -113,8 +110,7 @@ export async function POST(req: Request) {
         details: Object.keys(details).length > 0 ? details : undefined,
         source: str(raw.source) || referer || undefined,
         status: 'new',
-      } as never,
-      overrideAccess: true,
+      },
     })
 
     const who = name || email
@@ -122,7 +118,6 @@ export async function POST(req: Request) {
 
     void notifyStaff(
       {
-        payload,
         type: 'accessRequested',
         title: `New ${kind === 'contact' ? 'contact form' : kind} enquiry from ${who}`,
         message: preview,
@@ -148,7 +143,7 @@ export async function POST(req: Request) {
 
     return done()
   } catch (err) {
-    payload.logger.error(
+    console.error(
       `contact intake failed: ${err instanceof Error ? err.message : String(err)}`,
     )
     return fail('Could not send your message. Please try again.', 500)

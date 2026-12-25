@@ -65,9 +65,7 @@ export const PageHeader: React.FC<{
         )}
         <div className="min-w-0">
           <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-          {description && (
-            <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
-          )}
+          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
         </div>
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
@@ -174,9 +172,7 @@ export const Badge: React.FC<{
       TONES[tone].chip,
     )}
   >
-    {dot && (
-      <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full', TONES[tone].dot)} />
-    )}
+    {dot && <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full', TONES[tone].dot)} />}
     {children}
   </span>
 )
@@ -357,7 +353,10 @@ export const Progress: React.FC<{ value: number; label?: string }> = ({ value, l
         aria-valuemax={100}
         aria-label={label ?? 'Progress'}
       >
-        <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full rounded-full bg-primary transition-[width]"
+          style={{ width: `${pct}%` }}
+        />
       </div>
       <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{pct}%</span>
     </div>

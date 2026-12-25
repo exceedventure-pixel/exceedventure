@@ -15,13 +15,12 @@ import { WithdrawRequest } from '@/crm/ui/decisions'
 
 /** Clients raise new work here — the old portal's "Request New Project". */
 export default async function PortalRequests() {
-  const { payload, as } = await portalQuery()
-  const requests = await payload.find({
+  const { db } = await portalQuery()
+  const requests = await db.find({
     collection: 'project-requests',
     limit: 50,
     sort: '-createdAt',
     depth: 0,
-    ...as,
   })
 
   const open = requests.docs.filter((r) => r.status === 'new' || r.status === 'review')

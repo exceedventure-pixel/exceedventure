@@ -4,7 +4,6 @@ import React from 'react'
 
 import { jsonLdScript, webPageSchema, breadcrumbSchema } from '@/utilities/jsonld'
 import siteConfig from '@/config/site'
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 
 export const dynamic = 'force-static'
@@ -15,12 +14,10 @@ const description = `Join the ${siteConfig.name} team. We are always looking for
 const url = `${siteConfig.url}/careers`
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('careers').catch(() => null)
   return generatePageMeta({
     slug: 'careers',
-    seoDoc,
-    fallbackTitle: 'Careers',
-    fallbackDescription: description,
+    title: 'Careers',
+    description,
   })
 }
 

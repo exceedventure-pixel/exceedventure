@@ -17,7 +17,7 @@ import type { ContactChannels } from '@/utilities/getSiteSettings'
  * contact page stays as the last item, so the button never removes a route that
  * already exists and the form is still reachable.
  *
- * If nothing is configured in the CMS the button falls back to being a plain
+ * If nothing is configured in the CRM the button falls back to being a plain
  * link to /contact — a menu with one item in it is worse than no menu.
  */
 export const ContactButton: React.FC<{ channels: ContactChannels }> = ({ channels }) => {
@@ -31,7 +31,7 @@ export const ContactButton: React.FC<{ channels: ContactChannels }> = ({ channel
   const pathname = usePathname()
 
   /**
-   * Call and WhatsApp appear once their numbers are set in the CMS. Email is
+   * Call and WhatsApp appear once their numbers are set in the CRM. Email is
    * always present — it falls back to the address in site config — so the menu
    * is never down to a single item and the button always behaves as a menu.
    *

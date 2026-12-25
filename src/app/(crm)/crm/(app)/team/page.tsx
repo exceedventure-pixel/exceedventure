@@ -16,13 +16,12 @@ import { emailConfigured } from '@/crm/email'
 
 /** Team accounts. Creating one requires the admin role — enforced server-side. */
 export default async function TeamPage() {
-  const { payload, user, as } = await crmQuery()
-  const team = await payload.find({
+  const { db, user } = await crmQuery()
+  const team = await db.find({
     collection: 'crm-accounts',
     limit: 100,
     sort: 'name',
     depth: 0,
-    ...as,
   })
 
   const byRole = (role: string) => team.docs.filter((m) => m.role === role).length

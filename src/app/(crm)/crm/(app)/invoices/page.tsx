@@ -1,20 +1,13 @@
 import React from 'react'
 import Link from 'next/link'
 import { crmQuery } from '@/crm/data'
-import {
-  PageHeader,
-  Table,
-  EmptyState,
-  DateText,
-  Money,
-  StatCard,
-} from '@/crm/ui/primitives'
+import { PageHeader, Table, EmptyState, DateText, Money, StatCard } from '@/crm/ui/primitives'
 import { SearchBox, FilterTabs, Pager } from '@/crm/ui/Filters'
 import { InvoiceForm, PaymentForm } from '@/crm/ui/forms'
 import { Receipt } from 'lucide-react'
 import { InvoiceStatusControl, DeleteInvoice } from '@/crm/ui/decisions'
 import { relName } from '@/crm/parse'
-import type { Where } from 'payload'
+import type { Where } from '@/db/types'
 
 /**
  * Invoices.
@@ -42,36 +35,36 @@ export default async function InvoicesPage({
 }) {
   const { q, status, page: pageParam } = await searchParams
   const page = Math.max(1, Number(pageParam) || 1)
-  const { payload, as } = await crmQuery()
+  const { db } = await crmQuery()
 
   const filters: Where[] = []
   if (status) filters.push({ status: { equals: status } })
   if (q) filters.push({ number: { like: q } })
 
   const [invoices, everything, clientList] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'invoices',
       where: filters.length ? { and: filters } : undefined,
       limit: PAGE_SIZE,
       page,
       sort: '-issueDate',
       depth: 1,
-      ...as,
     }),
-    payload.find({
+    db.find({
       collection: 'invoices',
       limit: 1000,
       pagination: false,
       depth: 0,
-      ...as,
     }),
-    payload.find({ collection: 'clients', limit: 200, sort: 'name', depth: 0, ...as }),
+    db.find({ collection: 'clients', limit: 200, sort: 'name', depth: 0 }),
   ])
 
   const clientOptions = clientList.docs.map((c) => ({ label: c.name, value: String(c.id) }))
 
   const sum = (predicate: (status?: string | null) => boolean) =>
-    everything.docs.filter((i) => predicate(i.status)).reduce((total, i) => total + (i.total ?? 0), 0)
+    everything.docs
+      .filter((i) => predicate(i.status))
+      .reduce((total, i) => total + (i.total ?? 0), 0)
 
   const outstanding = sum((s) => s === 'sent' || s === 'overdue')
   const paid = sum((s) => s === 'paid')

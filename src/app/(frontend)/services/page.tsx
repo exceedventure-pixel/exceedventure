@@ -4,7 +4,6 @@ import React from 'react'
 import { ArrowRight } from 'lucide-react'
 
 import { DIVISIONS, SUPPORT_SERVICES } from '@/config/divisions'
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { PageHero } from '@/components/PageHero'
@@ -16,12 +15,10 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('services').catch(() => null)
   return generatePageMeta({
     slug: 'services',
-    seoDoc,
-    fallbackTitle: 'Services',
-    fallbackDescription:
+    title: 'Services',
+    description:
       'Websites, lead automation, ecommerce, video, photography, social media, branding and print from Exceed Venture, for businesses in Bangladesh and the UK.',
   })
 }

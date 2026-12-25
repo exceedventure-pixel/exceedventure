@@ -25,33 +25,30 @@ import { relName } from '@/crm/parse'
  * the admin portal and the work portal.
  */
 export default async function MyWorkPage() {
-  const { payload, user, as } = await crmQuery()
+  const { db, user } = await crmQuery()
   if (!user) return null
 
   const [projects, clients, tasks] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'projects',
       where: { assignedTo: { contains: user.id } },
       limit: 100,
       sort: 'dueDate',
       depth: 1,
-      ...as,
     }),
-    payload.find({
+    db.find({
       collection: 'clients',
       where: { assignedTo: { contains: user.id } },
       limit: 100,
       sort: 'name',
       depth: 0,
-      ...as,
     }),
-    payload.find({
+    db.find({
       collection: 'tasks',
       where: { and: [{ assignee: { equals: user.id } }, { status: { not_equals: 'done' } }] },
       limit: 100,
       sort: 'dueDate',
       depth: 1,
-      ...as,
     }),
   ])
 
@@ -99,15 +96,15 @@ export default async function MyWorkPage() {
               return (
                 <tr key={t.id} className="hover:bg-muted/40">
                   <td className="px-4 py-2.5 font-medium">{t.title}</td>
-                  <td className="px-4 py-2.5 text-muted-foreground">
-                    {relName(t.project) || '—'}
-                  </td>
+                  <td className="px-4 py-2.5 text-muted-foreground">{relName(t.project) || '—'}</td>
                   <td className="px-4 py-2.5">
                     <Badge tone={t.priority === 'high' ? 'warning' : 'neutral'}>
                       {humanise(t.priority)}
                     </Badge>
                   </td>
-                  <td className={`px-4 py-2.5 ${late ? 'text-destructive' : 'text-muted-foreground'}`}>
+                  <td
+                    className={`px-4 py-2.5 ${late ? 'text-destructive' : 'text-muted-foreground'}`}
+                  >
                     <DateText value={t.dueDate} />
                   </td>
                   <td className="px-4 py-2.5">
@@ -124,7 +121,10 @@ export default async function MyWorkPage() {
         <section>
           <h2 className="mb-3 text-sm font-semibold">My projects</h2>
           {projects.docs.length === 0 ? (
-            <EmptyState title="Nothing assigned" description="Ask a manager to put you on a project." />
+            <EmptyState
+              title="Nothing assigned"
+              description="Ask a manager to put you on a project."
+            />
           ) : (
             <Table headers={['Project', 'Client', 'Status', 'Due']}>
               {projects.docs.map((p) => (

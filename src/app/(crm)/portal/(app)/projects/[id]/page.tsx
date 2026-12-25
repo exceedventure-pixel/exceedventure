@@ -22,35 +22,27 @@ import { FolderKanban } from 'lucide-react'
  * access rule, so this page could not show them even if it tried — the omission
  * is enforced, not just a matter of what is rendered here.
  */
-export default async function PortalProjectDetail({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
+export default async function PortalProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const { payload, as } = await portalQuery()
+  const { db } = await portalQuery()
 
-  const project = await payload
-    .findByID({ collection: 'projects', id, depth: 0, ...as })
-    .catch(() => null)
+  const project = await db.findByID({ collection: 'projects', id, depth: 0 }).catch(() => null)
   if (!project) notFound()
 
   const [resources, invoices] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'resources',
       where: { project: { equals: id } },
       limit: 50,
       sort: 'order',
       depth: 0,
-      ...as,
     }),
-    payload.find({
+    db.find({
       collection: 'invoices',
       where: { project: { equals: id } },
       limit: 20,
       sort: '-issueDate',
       depth: 0,
-      ...as,
     }),
   ])
 

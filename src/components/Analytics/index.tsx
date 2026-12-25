@@ -6,8 +6,8 @@ import siteConfig from '@/config/site'
 /**
  * Google Analytics 4, on the public site only.
  *
- * Mounted from the `(frontend)` layout and nowhere else. `/admin` is the CMS and
- * `/crm` and `/portal` are private team and client areas — measuring those would
+ * Mounted from the `(frontend)` layout and nowhere else. `/crm` and
+ * `/portal` are private team and client areas — measuring those would
  * mix staff and signed-in client sessions into the marketing numbers, and send a
  * logged-in client's page views to Google, which is a different privacy promise
  * from the one the public site makes.

@@ -293,7 +293,11 @@ export const PaymentForm: React.FC<{
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Paid on">
-              <Input name="paidAt" type="date" defaultValue={new Date().toISOString().slice(0, 10)} />
+              <Input
+                name="paidAt"
+                type="date"
+                defaultValue={new Date().toISOString().slice(0, 10)}
+              />
             </Field>
             <Field label="Method">
               <Select
@@ -325,12 +329,24 @@ export const PaymentForm: React.FC<{
 export const TaskForm: React.FC<{
   projectId: string | number
   team?: Option[]
-  values?: { id?: string | number; title?: string; status?: string; priority?: string; dueDate?: string; notes?: string; assignee?: string | number }
+  values?: {
+    id?: string | number
+    title?: string
+    status?: string
+    priority?: string
+    dueDate?: string
+    notes?: string
+    assignee?: string | number
+  }
   label?: string
 }> = ({ projectId, team, values, label = 'Add task' }) => (
   <Drawer title={values?.id ? 'Edit task' : 'New task'} trigger={<Button>{label}</Button>}>
     {(close) => (
-      <ActionForm action={saveTask} onDone={close} submitLabel={values?.id ? 'Save task' : 'Add task'}>
+      <ActionForm
+        action={saveTask}
+        onDone={close}
+        submitLabel={values?.id ? 'Save task' : 'Add task'}
+      >
         <input type="hidden" name="project" value={projectId} />
         {values?.id && <input type="hidden" name="id" value={values.id} />}
         <div className="space-y-3">
@@ -656,7 +672,10 @@ export const ProfileForm: React.FC<{
         <Input name="jobTitle" defaultValue={values.jobTitle} />
       </Field>
       {side === 'client' && (
-        <Field label="Company you work for" hint="Your own reference — it does not move your account.">
+        <Field
+          label="Company you work for"
+          hint="Your own reference — it does not move your account."
+        >
           <Input name="organization" defaultValue={values.organization} />
         </Field>
       )}

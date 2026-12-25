@@ -17,14 +17,14 @@ import { AccessPending } from '@/crm/ui/AccessPending'
  * separate and independent — access control already refuses their queries.
  */
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  const { payload, user } = await portalQuery()
+  const { user } = await portalQuery()
 
   if (!user || user.collection !== 'client-accounts') redirect('/portal/login')
 
   const status = user.approvalStatus
   if (status !== 'active') return <AccessPending status={status ?? 'pending'} />
 
-  const unread = await unreadCount(payload, 'client', user.id)
+  const unread = await unreadCount('client', user.id)
 
   return (
     <Shell

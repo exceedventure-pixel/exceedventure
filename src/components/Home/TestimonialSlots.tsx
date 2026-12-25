@@ -37,7 +37,7 @@ export const TestimonialSlots: React.FC<{ items: Testimonial[] }> = ({ items }) 
               className={`${panel} items-center justify-center text-center text-base text-muted-foreground`}
             >
               <p>Testimonial to be added</p>
-              <p className="mt-1 text-sm">Admin → Testimonials</p>
+              <p className="mt-1 text-sm">CRM → Website</p>
             </div>
           ))}
         </div>

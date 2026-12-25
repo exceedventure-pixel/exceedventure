@@ -133,6 +133,7 @@ export type EmailTemplate =
   | { type: 'staffDeletionRequest'; clientName: string; email: string; reason?: string }
   | { type: 'staffNewMessage'; clientName: string; preview: string }
   | { type: 'teamInvite'; name?: string; email: string; password: string; role: string }
+  | { type: 'passwordReset'; name?: string; url: string }
   | { type: 'custom'; subject: string; heading: string; message: string; actionUrl?: string }
 
 type Rendered = { subject: string; html: string }
@@ -290,10 +291,7 @@ const render = (t: EmailTemplate): Rendered => {
         html: layout({
           preview: t.preview.slice(0, 120),
           heading: `${t.from} sent you a message`,
-          body: [
-            `Hi ${who},`,
-            `<em style="color:#a1a1aa;">“${esc(t.preview.slice(0, 300))}”</em>`,
-          ],
+          body: [`Hi ${who},`, `<em style="color:#a1a1aa;">“${esc(t.preview.slice(0, 300))}”</em>`],
           action: { label: 'Reply in your dashboard', url: url('/portal/messages') },
         }),
       }
@@ -373,6 +371,22 @@ const render = (t: EmailTemplate): Rendered => {
         }),
       }
 
+    case 'passwordReset':
+      return {
+        subject: 'Reset your Exceed Venture password',
+        html: layout({
+          preview: 'Reset your Exceed Venture password.',
+          badge: 'PASSWORD RESET',
+          heading: 'Set a new password',
+          body: [
+            `Hi ${who},`,
+            'Use the button below to choose a new password. The link is valid for one hour.',
+            'If you did not ask for this, you can ignore this email. Your password has not changed.',
+          ],
+          action: { label: 'Set a new password', url: t.url },
+        }),
+      }
+
     case 'custom':
       return {
         subject: t.subject,
@@ -385,32 +399,6 @@ const render = (t: EmailTemplate): Rendered => {
       }
   }
 }
-
-/**
- * The password-reset email, rendered for Payload's own `forgotPassword` flow.
- *
- * Payload's built-in version is unbranded and links to /admin, which is the
- * wrong destination for both a client and a teammate. This keeps the reset in
- * the same visual language as everything else we send.
- */
-export const renderPasswordResetEmail = ({
-  name,
-  url,
-}: {
-  name?: string
-  url: string
-}): string =>
-  layout({
-    preview: 'Reset your Exceed Venture password.',
-    badge: 'PASSWORD RESET',
-    heading: 'Set a new password',
-    body: [
-      `Hi ${esc(name || 'there')},`,
-      'Use the button below to choose a new password. The link is valid for one hour.',
-      'If you did not ask for this, you can ignore this email — your password has not changed.',
-    ],
-    action: { label: 'Set a new password', url },
-  })
 
 // ── Sending ──────────────────────────────────────────────────────────────────
 
@@ -466,7 +454,7 @@ export const emailConfigured = (): boolean => Boolean(process.env.RESEND_API_KEY
  * Resend signs every delivery and gives you a signing secret (`whsec_…`) when
  * you create the webhook. This is stronger than the shared token the route also
  * accepts: the signature covers the body and a timestamp, so a replayed or
- * edited payload fails, and unlike a token in the URL it never lands in an
+ * edited message fails, and unlike a token in the URL it never lands in an
  * access log or a proxy's request history.
  *
  * Returns false when a secret is configured and the signature does not check
@@ -528,7 +516,9 @@ export const fetchReceivedEmail = async (id: string): Promise<ReceivedEmail | nu
   try {
     const { data, error } = await api.emails.receiving.get(id)
     if (error || !data) {
-      console.error(`[email] could not fetch inbound ${id}: ${error?.message ?? 'no data returned'}`)
+      console.error(
+        `[email] could not fetch inbound ${id}: ${error?.message ?? 'no data returned'}`,
+      )
       return null
     }
 
@@ -548,76 +538,4 @@ export const fetchReceivedEmail = async (id: string): Promise<ReceivedEmail | nu
     )
     return null
   }
-}
-
-/**
- * Payload's own transactional email, over the same Resend client.
- *
- * Payload generates a few emails itself — above all the **password reset**
- * link. Without an adapter it writes them to the console, which means the reset
- * flow silently does nothing in production and anyone who forgets their
- * password is stuck contacting you.
- *
- * A small adapter rather than `@payloadcms/email-resend`, so there is one
- * Resend client, one API key and one From address across the whole app instead
- * of two that can drift apart.
- */
-export const resendAdapter = () => {
-  const fromMatch = FROM.match(/^\s*(.*?)\s*<(.+)>\s*$/)
-  const defaultFromName = fromMatch?.[1] || 'Exceed Venture'
-  const defaultFromAddress = fromMatch?.[2] || FROM
-
-  return () => ({
-    name: 'resend',
-    defaultFromAddress,
-    defaultFromName,
-    sendEmail: async (message: {
-      to?: unknown
-      subject?: string
-      html?: unknown
-      text?: unknown
-      from?: string
-    }) => {
-      const api = resend()
-      // No key configured: fall back to Payload's own behaviour of logging,
-      // rather than throwing and breaking whatever triggered the email.
-      if (!api) {
-        console.warn(
-          `[email] RESEND_API_KEY not set — not sending "${message.subject ?? '(no subject)'}".`,
-        )
-        return { id: 'not-sent' }
-      }
-
-      const recipients = (Array.isArray(message.to) ? message.to : [message.to])
-        .map((entry) =>
-          typeof entry === 'string' ? entry : ((entry as { address?: string })?.address ?? ''),
-        )
-        .filter(Boolean) as string[]
-
-      if (recipients.length === 0) return { id: 'no-recipient' }
-
-      const html = typeof message.html === 'string' ? message.html : undefined
-      const text = typeof message.text === 'string' ? message.text : undefined
-
-      try {
-        const { data, error } = await api.emails.send({
-          from: message.from || FROM,
-          to: recipients,
-          subject: message.subject ?? '',
-          ...(html ? { html } : { text: text ?? '' }),
-        } as Parameters<Resend['emails']['send']>[0])
-
-        if (error) {
-          console.error(`[email] payload adapter failed: ${error.message}`)
-          return { id: 'failed' }
-        }
-        return { id: data?.id ?? 'sent' }
-      } catch (err) {
-        console.error(
-          `[email] payload adapter threw: ${err instanceof Error ? err.message : String(err)}`,
-        )
-        return { id: 'failed' }
-      }
-    },
-  })
 }

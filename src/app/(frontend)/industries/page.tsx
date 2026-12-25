@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { PageHero } from '@/components/PageHero'
@@ -12,12 +11,10 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('industries').catch(() => null)
   return generatePageMeta({
     slug: 'industries',
-    seoDoc,
-    fallbackTitle: 'Industries',
-    fallbackDescription:
+    title: 'Industries',
+    description:
       'Web systems, media and branding for energy, property, engineering, retail and corporate clients in Bangladesh and the UK.',
   })
 }

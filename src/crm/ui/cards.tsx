@@ -15,10 +15,7 @@ import { Badge, Card, DateText, Money, toneFor, humanise } from './primitives'
  */
 
 /** The `#` and `CLT-`/`PRJ-` pair, rendered identically in both views. */
-export const RecordRef: React.FC<{ serial: number; code?: string | null }> = ({
-  serial,
-  code,
-}) => (
+export const RecordRef: React.FC<{ serial: number; code?: string | null }> = ({ serial, code }) => (
   <span className="flex items-center gap-2 text-[11px] tabular-nums text-muted-foreground">
     <span className="font-semibold">#{serial}</span>
     {code && (

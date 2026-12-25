@@ -9,13 +9,12 @@ import { MessageThread } from '@/crm/ui/MessageThread'
  * from the session, so a client cannot post into another company's thread.
  */
 export default async function PortalMessages() {
-  const { payload, as } = await portalQuery()
-  const messages = await payload.find({
+  const { db } = await portalQuery()
+  const messages = await db.find({
     collection: 'messages',
     limit: 200,
     sort: 'createdAt',
     depth: 0,
-    ...as,
   })
 
   return (

@@ -15,7 +15,7 @@ import { PaymentForm } from '@/crm/ui/forms'
 import { Wallet } from 'lucide-react'
 import { DeletePayment } from '@/crm/ui/decisions'
 import { relName } from '@/crm/parse'
-import type { Where } from 'payload'
+import type { Where } from '@/db/types'
 
 /** Money in. Recording one here settles its invoice automatically. */
 export default async function PaymentsPage({
@@ -24,30 +24,28 @@ export default async function PaymentsPage({
   searchParams: Promise<{ q?: string }>
 }) {
   const { q } = await searchParams
-  const { payload, as } = await crmQuery()
+  const { db } = await crmQuery()
 
   const filters: Where[] = []
   if (q) filters.push({ reference: { like: q } })
 
   const [payments, openInvoices, allPayments] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'payments',
       where: filters.length ? { and: filters } : undefined,
       limit: 100,
       sort: '-paidAt',
       depth: 1,
-      ...as,
     }),
-    payload.find({
+    db.find({
       collection: 'invoices',
       where: { status: { not_equals: 'paid' } },
       limit: 200,
       sort: '-issueDate',
       depth: 1,
-      ...as,
     }),
     // Totals should reflect the whole ledger, not the filtered page.
-    payload.find({ collection: 'payments', limit: 500, pagination: false, depth: 0, ...as }),
+    db.find({ collection: 'payments', limit: 500, pagination: false, depth: 0 }),
   ])
 
   const received = allPayments.docs.reduce((sum, p) => sum + (p.amount ?? 0), 0)
@@ -105,9 +103,7 @@ export default async function PaymentsPage({
               <td className="px-4 py-2.5 text-muted-foreground">
                 <DateText value={p.paidAt} />
               </td>
-              <td className="px-4 py-2.5 font-medium">
-                {relName(p.invoice, 'number') || '—'}
-              </td>
+              <td className="px-4 py-2.5 font-medium">{relName(p.invoice, 'number') || '—'}</td>
               <td className="px-4 py-2.5 text-muted-foreground">{relName(p.client) || '—'}</td>
               <td className="px-4 py-2.5">
                 <Badge>{humanise(p.method)}</Badge>

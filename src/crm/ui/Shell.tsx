@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   CircleUser,
   FolderKanban,
+  Globe,
   Inbox,
   LayoutDashboard,
   Library,
@@ -57,6 +58,7 @@ const ICONS = {
   resources: Library,
   account: CircleUser,
   inbox: Inbox,
+  website: Globe,
 } satisfies Record<string, LucideIcon>
 
 export type IconName = keyof typeof ICONS

@@ -1,3 +1,4 @@
+import { systemDb } from '@/db/store'
 import React from 'react'
 import { redirect } from 'next/navigation'
 import { crmQuery, isWideStaffUser } from '@/crm/data'
@@ -21,7 +22,7 @@ import { StaffPaused } from '@/crm/ui/StaffPaused'
  * but because a sidebar full of pages that return nothing is a bad sidebar.
  */
 export default async function CrmLayout({ children }: { children: React.ReactNode }) {
-  const { payload, user } = await crmQuery()
+  const { user } = await crmQuery()
 
   if (!user || user.collection !== 'crm-accounts') redirect('/crm/login')
   // A suspended teammate keeps a valid cookie until it expires. Access control
@@ -39,40 +40,36 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
       .catch(() => 0)
 
   const [unread, pendingAccounts, openRequests, unreadMail, newEnquiries] = await Promise.all([
-    unreadCount(payload, 'staff', user.id),
+    unreadCount('staff', user.id),
     wide
       ? safeCount(() =>
-          payload.count({
+          systemDb.count({
             collection: 'client-accounts',
             where: { approvalStatus: { equals: 'pending' } },
-            overrideAccess: true,
           }),
         )
       : Promise.resolve(0),
     wide
       ? safeCount(() =>
-          payload.count({
+          systemDb.count({
             collection: 'project-requests',
             where: { status: { in: ['new', 'review'] } },
-            overrideAccess: true,
           }),
         )
       : Promise.resolve(0),
     wide
       ? safeCount(() =>
-          payload.count({
+          systemDb.count({
             collection: 'conversations',
             where: { and: [{ unread: { equals: true } }, { folder: { equals: 'inbox' } }] },
-            overrideAccess: true,
           }),
         )
       : Promise.resolve(0),
     wide
       ? safeCount(() =>
-          payload.count({
+          systemDb.count({
             collection: 'enquiries',
             where: { status: { equals: 'new' } },
-            overrideAccess: true,
           }),
         )
       : Promise.resolve(0),
@@ -117,6 +114,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
               { href: '/crm/invoices', label: 'Invoices', icon: 'invoices' as const },
               { href: '/crm/payments', label: 'Payments', icon: 'payments' as const },
               { href: '/crm/team', label: 'Team', icon: 'team' as const },
+              { href: '/crm/website', label: 'Website', icon: 'website' as const },
             ]
           : []),
       ],

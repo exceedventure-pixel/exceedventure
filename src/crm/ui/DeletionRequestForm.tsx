@@ -27,7 +27,11 @@ export const DeletionRequestForm: React.FC = () => {
   }
 
   return (
-    <ActionForm action={requestAccountDeletion} submitLabel="Send request" onDone={() => setOpen(false)}>
+    <ActionForm
+      action={requestAccountDeletion}
+      submitLabel="Send request"
+      onDone={() => setOpen(false)}
+    >
       <Field label="Anything you would like to tell us?" hint="Optional.">
         <Textarea name="reason" rows={3} placeholder="We no longer need the dashboard…" />
       </Field>

@@ -16,19 +16,22 @@ import { relName } from '@/crm/parse'
  * team sees the request, and the invoices attached to the account stay put.
  */
 export default async function PortalAccountPage() {
-  const { payload, user, as } = await portalQuery()
+  const { db, user } = await portalQuery()
   if (!user) return null
 
-  const me = await payload.findByID({
+  const me = await db.findByID({
     collection: 'client-accounts',
     id: user.id,
     depth: 1,
-    ...as,
   })
 
   return (
     <>
-      <PageHeader icon={<CircleUser />} title="My account" description="Your details and how you sign in." />
+      <PageHeader
+        icon={<CircleUser />}
+        title="My account"
+        description="Your details and how you sign in."
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">

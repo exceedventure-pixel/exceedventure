@@ -1,14 +1,16 @@
 node_modules
+public/media
 .next
 .git
 .env
 .env.local
 .env.development
 .env.production
-public/media
 /test-results
 /playwright-report
 /blob-report
 tests
+playwright.config.ts
+vitest.config.mts
 *.log
 .DS_Store

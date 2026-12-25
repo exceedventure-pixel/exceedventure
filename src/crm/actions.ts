@@ -1,5 +1,6 @@
 'use server'
 
+import { systemDb } from '@/db/store'
 import { revalidatePath } from 'next/cache'
 import { crmQuery, clientIdOf, isStaffUser } from './data'
 import { notifyClient, notifyStaff } from './notify'
@@ -12,7 +13,6 @@ import {
   num,
   optional,
   relId,
-  relName,
   str,
   type ActionResult,
 } from './parse'
@@ -20,24 +20,20 @@ import {
 /**
  * Mutations for the CRM and portal.
  *
- * Every call goes through `crmQuery`, which carries `overrideAccess: false`, so
- * collection access control decides what each account may write — these actions
- * add convenience, never privilege. A client calling the project-request action
- * still cannot set its own status, because that field is staff-only.
+ * Every call goes through `crmQuery`, whose `db` applies the rules in db/access,
+ * so what each account may write is decided there. These actions add
+ * convenience, never privilege: a client calling the project-request action still
+ * cannot set its own status, because the rules drop that field.
  *
  * Notifications are raised *after* the write succeeds and are never awaited into
  * the result: a mail outage must not turn a saved invoice into an error.
- *
- * Enum fields arrive from forms as plain strings. Payload validates them against
- * the collection on write and throws a ValidationError for anything invalid, so
- * the casts below are safe at this boundary.
  */
 
 // ── Clients ──────────────────────────────────────────────────────────────────
 
 export async function saveClient(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     const data = {
       name: str(form.get('name')),
@@ -53,8 +49,8 @@ export async function saveClient(form: FormData): Promise<ActionResult> {
     if (!data.name) return { ok: false, message: 'A company name is required.' }
 
     const saved = id
-      ? await payload.update({ collection: 'clients', id, data: data as never, ...as })
-      : await payload.create({ collection: 'clients', data: data as never, ...as })
+      ? await db.update({ collection: 'clients', id, data: data })
+      : await db.create({ collection: 'clients', data: data })
 
     revalidatePath('/crm/clients')
     if (id) revalidatePath(`/crm/clients/${id}`)
@@ -66,8 +62,8 @@ export async function saveClient(form: FormData): Promise<ActionResult> {
 
 export async function setClientStatus(id: string, status: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.update({ collection: 'clients', id, data: { status } as never, ...as })
+    const { db } = await crmQuery()
+    await db.update({ collection: 'clients', id, data: { status } })
     revalidatePath('/crm/clients')
     revalidatePath(`/crm/clients/${id}`)
     return { ok: true }
@@ -82,15 +78,14 @@ export async function setClientStatus(id: string, status: string): Promise<Actio
  */
 export async function assignClientMembers(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     if (!id) return { ok: false, message: 'Missing client.' }
 
-    await payload.update({
+    await db.update({
       collection: 'clients',
       id,
-      data: { assignedTo: ids(form.getAll('assignedTo')) } as never,
-      ...as,
+      data: { assignedTo: ids(form.getAll('assignedTo')) },
     })
 
     revalidatePath('/crm/clients')
@@ -104,32 +99,36 @@ export async function assignClientMembers(form: FormData): Promise<ActionResult>
 /**
  * Removes a client and everything hanging off it.
  *
- * Postgres would refuse the delete while invoices still reference the row, so
- * the children go first. The old CRM deleted the client document alone and left
- * orphaned projects that showed up in lists with a blank company name.
+ * The children go first, because Postgres refuses to delete a row something
+ * still points at. All in one transaction: if anything blocks it (a portal login
+ * still attached to the company, say), nothing at all is deleted.
  */
 export async function deleteClient(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
 
-    for (const collection of [
-      'payments',
-      'invoices',
-      'resources',
-      'messages',
-      'project-requests',
-      'contacts',
-      'conversations',
-      'projects',
-    ] as const) {
-      await payload.delete({
-        collection,
-        where: { client: { equals: id } },
-        ...as,
+    await db.transaction(async () => {
+      const projects = await db.find({ collection: 'projects', where: { client: { equals: id } } })
+      await db.delete({
+        collection: 'tasks',
+        where: { project: { in: projects.docs.map((p) => p.id) } },
       })
-    }
 
-    await payload.delete({ collection: 'clients', id, ...as })
+      for (const collection of [
+        'payments',
+        'invoices',
+        'resources',
+        'messages',
+        'project-requests',
+        'contacts',
+        'conversations',
+        'projects',
+      ] as const) {
+        await db.delete({ collection, where: { client: { equals: id } } })
+      }
+
+      await db.delete({ collection: 'clients', id })
+    })
 
     revalidatePath('/crm/clients')
     return { ok: true }
@@ -142,7 +141,7 @@ export async function deleteClient(id: string): Promise<ActionResult> {
 
 export async function saveProject(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     const data = {
       name: str(form.get('name')),
@@ -160,19 +159,17 @@ export async function saveProject(form: FormData): Promise<ActionResult> {
     if (!data.client) return { ok: false, message: 'Choose a client.' }
 
     if (id) {
-      await payload.update({ collection: 'projects', id, data: data as never, ...as })
+      await db.update({ collection: 'projects', id, data: data })
       revalidatePath(`/crm/projects/${id}`)
     } else {
-      const created = await payload.create({
+      const created = await db.create({
         collection: 'projects',
-        data: data as never,
-        ...as,
+        data: data,
       })
 
       // Only a brand-new project is news worth sending.
       void notifyClient(
         {
-          payload,
           clientId: data.client,
           type: 'projectCreated',
           title: 'New project created',
@@ -199,13 +196,12 @@ export async function saveProject(form: FormData): Promise<ActionResult> {
 
 export async function setProjectStatus(id: string, status: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    const project = await payload.update({
+    const { db } = await crmQuery()
+    const project = await db.update({
       collection: 'projects',
       id,
-      data: { status } as never,
+      data: { status },
       depth: 1,
-      ...as,
     })
 
     const clientId = relId(project.client)
@@ -213,7 +209,6 @@ export async function setProjectStatus(id: string, status: string): Promise<Acti
       const readable = humaniseValue(status)
       void notifyClient(
         {
-          payload,
           clientId,
           type: 'projectStatusChanged',
           title: `${project.name} is now ${readable}`,
@@ -242,15 +237,14 @@ export async function setProjectStatus(id: string, status: string): Promise<Acti
 
 export async function assignProjectMembers(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     if (!id) return { ok: false, message: 'Missing project.' }
 
-    await payload.update({
+    await db.update({
       collection: 'projects',
       id,
-      data: { assignedTo: ids(form.getAll('assignedTo')) } as never,
-      ...as,
+      data: { assignedTo: ids(form.getAll('assignedTo')) },
     })
 
     revalidatePath('/crm/projects')
@@ -264,11 +258,13 @@ export async function assignProjectMembers(form: FormData): Promise<ActionResult
 
 export async function deleteProject(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
 
     // Same ordering rule as deleting a client: children before parent.
-    await payload.delete({ collection: 'tasks', where: { project: { equals: id } }, ...as })
-    await payload.delete({ collection: 'projects', id, ...as })
+    await db.transaction(async () => {
+      await db.delete({ collection: 'tasks', where: { project: { equals: id } } })
+      await db.delete({ collection: 'projects', id })
+    })
 
     revalidatePath('/crm/projects')
     revalidatePath('/portal/projects')
@@ -282,7 +278,7 @@ export async function deleteProject(id: string): Promise<ActionResult> {
 
 export async function saveTask(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     const assignee = num(form.get('assignee'))
     const data = {
@@ -297,8 +293,8 @@ export async function saveTask(form: FormData): Promise<ActionResult> {
     if (!data.title) return { ok: false, message: 'A task title is required.' }
     if (!data.project) return { ok: false, message: 'A task needs a project.' }
 
-    if (id) await payload.update({ collection: 'tasks', id, data: data as never, ...as })
-    else await payload.create({ collection: 'tasks', data: data as never, ...as })
+    if (id) await db.update({ collection: 'tasks', id, data: data })
+    else await db.create({ collection: 'tasks', data: data })
 
     revalidatePath(`/crm/projects/${data.project}`)
     revalidatePath('/crm/my-work')
@@ -310,12 +306,11 @@ export async function saveTask(form: FormData): Promise<ActionResult> {
 
 export async function setTaskStatus(id: string, status: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    const task = await payload.update({
+    const { db } = await crmQuery()
+    const task = await db.update({
       collection: 'tasks',
       id,
-      data: { status } as never,
-      ...as,
+      data: { status },
     })
     revalidatePath(`/crm/projects/${relId(task.project) ?? ''}`)
     revalidatePath('/crm/my-work')
@@ -327,9 +322,9 @@ export async function setTaskStatus(id: string, status: string): Promise<ActionR
 
 export async function deleteTask(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    const task = await payload.findByID({ collection: 'tasks', id, depth: 0, ...as })
-    await payload.delete({ collection: 'tasks', id, ...as })
+    const { db } = await crmQuery()
+    const task = await db.findByID({ collection: 'tasks', id, depth: 0 })
+    await db.delete({ collection: 'tasks', id })
     revalidatePath(`/crm/projects/${relId(task.project) ?? ''}`)
     return { ok: true }
   } catch (err) {
@@ -341,7 +336,7 @@ export async function deleteTask(id: string): Promise<ActionResult> {
 
 export async function saveInvoice(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
 
     // Line items arrive as parallel arrays from the repeatable form rows.
@@ -381,15 +376,14 @@ export async function saveInvoice(form: FormData): Promise<ActionResult> {
     if (!data.client) return { ok: false, message: 'Choose a client.' }
 
     const saved = id
-      ? await payload.update({ collection: 'invoices', id, data: data as never, ...as })
-      : await payload.create({ collection: 'invoices', data: data as never, ...as })
+      ? await db.update({ collection: 'invoices', id, data: data })
+      : await db.create({ collection: 'invoices', data: data })
 
     // A draft is not news; a sent invoice is. Only tell the client once it is
     // actually issued, which is the moment they owe something.
     if (!id && status === 'sent' && data.client) {
       void notifyClient(
         {
-          payload,
           clientId: data.client,
           type: 'invoiceIssued',
           title: `Invoice ${data.number}`,
@@ -417,13 +411,12 @@ export async function saveInvoice(form: FormData): Promise<ActionResult> {
 
 export async function setInvoiceStatus(id: string, status: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    const invoice = await payload.update({
+    const { db } = await crmQuery()
+    const invoice = await db.update({
       collection: 'invoices',
       id,
-      data: { status } as never,
+      data: { status },
       depth: 1,
-      ...as,
     })
 
     const clientId = relId(invoice.client)
@@ -431,7 +424,6 @@ export async function setInvoiceStatus(id: string, status: string): Promise<Acti
     if (clientId && status !== 'draft' && status !== 'void') {
       void notifyClient(
         {
-          payload,
           clientId,
           type: status === 'sent' ? 'invoiceIssued' : 'invoiceUpdated',
           title: `Invoice ${invoice.number} is now ${humaniseValue(status)}`,
@@ -457,9 +449,11 @@ export async function setInvoiceStatus(id: string, status: string): Promise<Acti
 
 export async function deleteInvoice(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.delete({ collection: 'payments', where: { invoice: { equals: id } }, ...as })
-    await payload.delete({ collection: 'invoices', id, ...as })
+    const { db } = await crmQuery()
+    await db.transaction(async () => {
+      await db.delete({ collection: 'payments', where: { invoice: { equals: id } } })
+      await db.delete({ collection: 'invoices', id })
+    })
     revalidatePath('/crm/invoices')
     revalidatePath('/crm/payments')
     return { ok: true }
@@ -479,23 +473,22 @@ export async function deleteInvoice(id: string): Promise<ActionResult> {
  */
 export async function recordPayment(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
 
     const invoiceId = num(form.get('invoice'))
     const amount = money(form.get('amount'))
     if (!invoiceId) return { ok: false, message: 'Choose an invoice.' }
     if (!amount || amount <= 0) return { ok: false, message: 'Enter an amount.' }
 
-    const invoice = await payload.findByID({
+    const invoice = await db.findByID({
       collection: 'invoices',
       id: invoiceId,
       depth: 0,
-      ...as,
     })
     const clientId = relId(invoice.client)
     if (!clientId) return { ok: false, message: 'That invoice has no client.' }
 
-    await payload.create({
+    await db.create({
       collection: 'payments',
       data: {
         invoice: invoiceId,
@@ -505,33 +498,29 @@ export async function recordPayment(form: FormData): Promise<ActionResult> {
         paidAt: optional(str(form.get('paidAt'))) ?? new Date().toISOString(),
         method: optional(str(form.get('method'))) ?? 'bankTransfer',
         notes: optional(str(form.get('notes'))),
-      } as never,
-      ...as,
+      },
     })
 
     // Settle the invoice automatically once payments cover the total, so nobody
     // has to remember the second step.
-    const paid = await payload.find({
+    const paid = await db.find({
       collection: 'payments',
       where: { invoice: { equals: invoiceId } },
       limit: 200,
       depth: 0,
       pagination: false,
-      ...as,
     })
     const settled = paid.docs.reduce((sum, p) => sum + (p.amount ?? 0), 0)
     if (settled >= (invoice.total ?? 0) && invoice.status !== 'paid') {
-      await payload.update({
+      await db.update({
         collection: 'invoices',
         id: invoiceId,
-        data: { status: 'paid' } as never,
-        ...as,
+        data: { status: 'paid' },
       })
     }
 
     void notifyClient(
       {
-        payload,
         clientId,
         type: 'paymentRecorded',
         title: `Payment received for ${invoice.number}`,
@@ -558,8 +547,8 @@ export async function recordPayment(form: FormData): Promise<ActionResult> {
 
 export async function deletePayment(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.delete({ collection: 'payments', id, ...as })
+    const { db } = await crmQuery()
+    await db.delete({ collection: 'payments', id })
     revalidatePath('/crm/payments')
     revalidatePath('/crm/invoices')
     return { ok: true }
@@ -572,7 +561,7 @@ export async function deletePayment(id: string): Promise<ActionResult> {
 
 export async function saveContact(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     const data = {
       name: str(form.get('name')),
@@ -586,8 +575,8 @@ export async function saveContact(form: FormData): Promise<ActionResult> {
     if (!data.name) return { ok: false, message: 'A name is required.' }
     if (!data.client) return { ok: false, message: 'Choose a client.' }
 
-    if (id) await payload.update({ collection: 'contacts', id, data: data as never, ...as })
-    else await payload.create({ collection: 'contacts', data: data as never, ...as })
+    if (id) await db.update({ collection: 'contacts', id, data: data })
+    else await db.create({ collection: 'contacts', data: data })
 
     revalidatePath(`/crm/clients/${data.client}`)
     return { ok: true }
@@ -598,8 +587,8 @@ export async function saveContact(form: FormData): Promise<ActionResult> {
 
 export async function deleteContact(id: string, clientId: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.delete({ collection: 'contacts', id, ...as })
+    const { db } = await crmQuery()
+    await db.delete({ collection: 'contacts', id })
     revalidatePath(`/crm/clients/${clientId}`)
     return { ok: true }
   } catch (err) {
@@ -611,7 +600,7 @@ export async function deleteContact(id: string, clientId: string): Promise<Actio
 
 export async function requestProject(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery('client-accounts')
+    const { db, user } = await crmQuery('client-accounts')
 
     // The client id comes from the signed-in account, never the form — the same
     // rule as signup. Otherwise a request could be filed against another company.
@@ -622,21 +611,20 @@ export async function requestProject(form: FormData): Promise<ActionResult> {
     if (!title) return { ok: false, message: 'Give the request a title.' }
     const details = optional(str(form.get('details')))
 
-    await payload.create({
+    await db.create({
       collection: 'project-requests',
-      data: { title, details, client: clientId } as never,
-      ...as,
+      data: { title, details, client: clientId },
     })
 
     const company =
-      (await payload
-        .findByID({ collection: 'clients', id: clientId, depth: 0, overrideAccess: true })
+      (await systemDb
+        .findByID({ collection: 'clients', id: clientId, depth: 0 })
         .then((c) => c.name)
-        .catch(() => '')) || (user?.name ?? user?.email ?? 'A client')
+        .catch(() => '')) ||
+      (user?.name ?? user?.email ?? 'A client')
 
     void notifyStaff(
       {
-        payload,
         type: 'projectRequested',
         title: 'New project request',
         message: `${company} asked for “${title}”.`,
@@ -661,44 +649,40 @@ export async function requestProject(form: FormData): Promise<ActionResult> {
  */
 export async function setRequestStatus(id: string, status: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
 
-    const request = await payload.findByID({
+    const request = await db.findByID({
       collection: 'project-requests',
       id,
       depth: 0,
-      ...as,
     })
     const clientId = relId(request.client)
 
     let projectId = relId(request.project)
 
     if (status === 'accepted' && !projectId && clientId) {
-      const project = await payload.create({
+      const project = await db.create({
         collection: 'projects',
         data: {
           name: request.title,
           client: clientId,
           status: 'notStarted',
           summary: request.details ?? undefined,
-        } as never,
-        ...as,
+        },
       })
       projectId = project.id
     }
 
-    await payload.update({
+    await db.update({
       collection: 'project-requests',
       id,
-      data: { status, ...(projectId ? { project: projectId } : {}) } as never,
-      ...as,
+      data: { status, ...(projectId ? { project: projectId } : {}) },
     })
 
     if (clientId && (status === 'accepted' || status === 'declined')) {
       const accepted = status === 'accepted'
       void notifyClient(
         {
-          payload,
           clientId,
           type: accepted ? 'projectApproved' : 'projectDeclined',
           title: accepted ? 'Project request approved' : 'Project request update',
@@ -737,19 +721,18 @@ export async function setRequestStatus(id: string, status: string): Promise<Acti
  */
 export async function withdrawRequest(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery('client-accounts')
+    const { db } = await crmQuery('client-accounts')
 
-    const request = await payload.findByID({
+    const request = await db.findByID({
       collection: 'project-requests',
       id,
       depth: 0,
-      ...as,
     })
     if (request.status !== 'new' && request.status !== 'review') {
       return { ok: false, message: 'This request has already been decided.' }
     }
 
-    await payload.delete({ collection: 'project-requests', id, ...as })
+    await db.delete({ collection: 'project-requests', id })
 
     revalidatePath('/portal/requests')
     revalidatePath('/crm/requests')
@@ -770,7 +753,7 @@ export async function withdrawRequest(id: string): Promise<ActionResult> {
  */
 export async function sendMessage(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery('any')
+    const { db, user } = await crmQuery('any')
 
     const body = str(form.get('body'))
     if (!body) return { ok: false, message: 'Write a message first.' }
@@ -780,20 +763,19 @@ export async function sendMessage(form: FormData): Promise<ActionResult> {
     if (!clientId) return { ok: false, message: 'No client for this message.' }
 
     const company =
-      (await payload
-        .findByID({ collection: 'clients', id: clientId, depth: 0, overrideAccess: true })
+      (await systemDb
+        .findByID({ collection: 'clients', id: clientId, depth: 0 })
         .then((c) => c.name)
         .catch(() => '')) || 'Client'
 
     // One thread per client for portal traffic. Found by client rather than by
     // id from the form, so a client cannot post into somebody else's thread.
-    const existing = await payload.find({
+    const existing = await systemDb.find({
       collection: 'conversations',
       where: { client: { equals: clientId } },
       sort: '-lastMessageAt',
       limit: 1,
       depth: 0,
-      overrideAccess: true,
     })
 
     const preview = body.slice(0, 140)
@@ -801,7 +783,7 @@ export async function sendMessage(form: FormData): Promise<ActionResult> {
 
     let conversationId = existing.docs[0]?.id
     if (conversationId) {
-      await payload.update({
+      await systemDb.update({
         collection: 'conversations',
         id: conversationId,
         data: {
@@ -810,11 +792,10 @@ export async function sendMessage(form: FormData): Promise<ActionResult> {
           // Only a client writing makes it unread for the team.
           unread: !staff,
           folder: 'inbox',
-        } as never,
-        overrideAccess: true,
+        },
       })
     } else {
-      const created = await payload.create({
+      const created = await systemDb.create({
         collection: 'conversations',
         data: {
           subject: `${company} — dashboard`,
@@ -824,13 +805,12 @@ export async function sendMessage(form: FormData): Promise<ActionResult> {
           unread: !staff,
           lastMessageAt: now,
           lastMessagePreview: preview,
-        } as never,
-        overrideAccess: true,
+        },
       })
       conversationId = created.id
     }
 
-    await payload.create({
+    await db.create({
       collection: 'messages',
       data: {
         conversation: conversationId,
@@ -841,14 +821,12 @@ export async function sendMessage(form: FormData): Promise<ActionResult> {
         authorName: user?.name || user?.email,
         direction: staff ? 'outbound' : 'inbound',
         readByStaff: staff,
-      } as never,
-      ...as,
+      },
     })
 
     if (staff) {
       void notifyClient(
         {
-          payload,
           clientId,
           type: 'messageReceived',
           title: 'New message from the team',
@@ -866,7 +844,6 @@ export async function sendMessage(form: FormData): Promise<ActionResult> {
     } else {
       void notifyStaff(
         {
-          payload,
           type: 'messageReceived',
           title: `New message from ${company}`,
           message: preview,
@@ -890,7 +867,7 @@ export async function sendMessage(form: FormData): Promise<ActionResult> {
 
 export async function saveResource(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     const projectId = num(form.get('project'))
     const kind = optional(str(form.get('kind'))) ?? 'link'
@@ -913,11 +890,10 @@ export async function saveResource(form: FormData): Promise<ActionResult> {
     if (!data.client) return { ok: false, message: 'Choose a client.' }
 
     if (id) {
-      await payload.update({ collection: 'resources', id, data: data as never, ...as })
+      await db.update({ collection: 'resources', id, data: data })
     } else {
-      await payload.create({ collection: 'resources', data: data as never, ...as })
+      await db.create({ collection: 'resources', data: data })
       void notifyClient({
-        payload,
         clientId: data.client,
         type: 'resourceShared',
         title: 'New resource shared',
@@ -937,8 +913,8 @@ export async function saveResource(form: FormData): Promise<ActionResult> {
 
 export async function deleteResource(id: string, clientId: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.delete({ collection: 'resources', id, ...as })
+    const { db } = await crmQuery()
+    await db.delete({ collection: 'resources', id })
     revalidatePath(`/crm/clients/${clientId}`)
     revalidatePath('/portal/resources')
     return { ok: true }

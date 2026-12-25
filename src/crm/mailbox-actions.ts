@@ -1,5 +1,6 @@
 'use server'
 
+import { systemDb } from '@/db/store'
 import { revalidatePath } from 'next/cache'
 import { crmQuery } from './data'
 import { notifyClient } from './notify'
@@ -59,7 +60,7 @@ const mailboxCategory = (mailbox: string): string => {
  */
 export async function composeMessage(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery()
+    const { db, user } = await crmQuery()
 
     const to = str(form.get('to')).toLowerCase()
     const subject = str(form.get('subject'))
@@ -72,18 +73,17 @@ export async function composeMessage(form: FormData): Promise<ActionResult> {
 
     // Match the address to a client so the thread is scoped, rather than
     // trusting a client id from the form.
-    const account = await payload.find({
+    const account = await systemDb.find({
       collection: 'client-accounts',
       where: { email: { equals: to } },
       limit: 1,
       depth: 0,
-      overrideAccess: true,
     })
     const clientId = account.docs[0] ? relId(account.docs[0].client) : null
     const sender = senderFor(mailbox)
 
     const now = new Date().toISOString()
-    const conversation = await payload.create({
+    const conversation = await db.create({
       collection: 'conversations',
       data: {
         subject,
@@ -96,11 +96,10 @@ export async function composeMessage(form: FormData): Promise<ActionResult> {
         unread: false,
         lastMessageAt: now,
         lastMessagePreview: body.slice(0, 140),
-      } as never,
-      ...as,
+      },
     })
 
-    await payload.create({
+    await db.create({
       collection: 'messages',
       data: {
         conversation: conversation.id,
@@ -112,8 +111,7 @@ export async function composeMessage(form: FormData): Promise<ActionResult> {
         fromEmail: sender,
         toEmail: to,
         readByStaff: true,
-      } as never,
-      ...as,
+      },
     })
 
     // Send from the chosen address, not the default no-reply one — the whole
@@ -126,7 +124,6 @@ export async function composeMessage(form: FormData): Promise<ActionResult> {
 
     if (clientId) {
       void notifyClient({
-        payload,
         clientId,
         type: 'messageReceived',
         title: subject,
@@ -146,18 +143,17 @@ export async function composeMessage(form: FormData): Promise<ActionResult> {
 /** Replies in an existing thread, emailing whoever is on the other end. */
 export async function replyToConversation(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery()
+    const { db, user } = await crmQuery()
 
     const conversationId = num(form.get('conversation'))
     const body = str(form.get('body'))
     if (!conversationId) return { ok: false, message: 'Missing conversation.' }
     if (!body) return { ok: false, message: 'Write a reply first.' }
 
-    const conversation = await payload.findByID({
+    const conversation = await db.findByID({
       collection: 'conversations',
       id: conversationId,
       depth: 0,
-      ...as,
     })
     const clientId = relId(conversation.client)
     const preview = body.slice(0, 140)
@@ -170,13 +166,12 @@ export async function replyToConversation(form: FormData): Promise<ActionResult>
      * wrong and unreachable. The real address is on the messages: whatever we
      * last wrote from, or failing that whatever they wrote to.
      */
-    const history = await payload.find({
+    const history = await db.find({
       collection: 'messages',
       where: { conversation: { equals: conversationId } },
       sort: '-createdAt',
       limit: 25,
       depth: 0,
-      ...as,
     })
     const lastOutbound = history.docs.find((m) => m.direction === 'outbound' && m.fromEmail)
     const firstInbound = history.docs.find((m) => m.direction === 'inbound' && m.toEmail)
@@ -186,7 +181,7 @@ export async function replyToConversation(form: FormData): Promise<ActionResult>
         ? senderFor(firstInbound.toEmail)
         : senderFor(conversation.mailbox ?? 'support'))
 
-    await payload.create({
+    await db.create({
       collection: 'messages',
       data: {
         conversation: conversationId,
@@ -198,19 +193,17 @@ export async function replyToConversation(form: FormData): Promise<ActionResult>
         fromEmail: sender,
         toEmail: conversation.contactEmail ?? undefined,
         readByStaff: true,
-      } as never,
-      ...as,
+      },
     })
 
-    await payload.update({
+    await db.update({
       collection: 'conversations',
       id: conversationId,
       data: {
         lastMessageAt: new Date().toISOString(),
         lastMessagePreview: preview,
         unread: false,
-      } as never,
-      ...as,
+      },
     })
 
     if (conversation.contactEmail) {
@@ -228,7 +221,6 @@ export async function replyToConversation(form: FormData): Promise<ActionResult>
 
     if (clientId) {
       void notifyClient({
-        payload,
         clientId,
         type: 'messageReceived',
         title: 'New message from the team',
@@ -248,8 +240,8 @@ export async function replyToConversation(form: FormData): Promise<ActionResult>
 
 export async function setConversationFolder(id: string, folder: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.update({ collection: 'conversations', id, data: { folder } as never, ...as })
+    const { db } = await crmQuery()
+    await db.update({ collection: 'conversations', id, data: { folder } })
     revalidatePath('/crm/mailbox')
     return { ok: true }
   } catch (err) {
@@ -259,13 +251,12 @@ export async function setConversationFolder(id: string, folder: string): Promise
 
 export async function markConversationRead(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
-    await payload.update({ collection: 'conversations', id, data: { unread: false } as never, ...as })
-    await payload.update({
+    const { db } = await crmQuery()
+    await db.update({ collection: 'conversations', id, data: { unread: false } })
+    await db.update({
       collection: 'messages',
       where: { and: [{ conversation: { equals: id } }, { readByStaff: { not_equals: true } }] },
-      data: { readByStaff: true } as never,
-      ...as,
+      data: { readByStaff: true },
     })
     revalidatePath('/crm/mailbox')
     return { ok: true }
@@ -282,28 +273,25 @@ export async function markConversationRead(id: string): Promise<ActionResult> {
  */
 export async function emptyTrash(): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
 
-    const trashed = await payload.find({
+    const trashed = await db.find({
       collection: 'conversations',
       where: { folder: { equals: 'trash' } },
       limit: 500,
       depth: 0,
       pagination: false,
-      ...as,
     })
     if (trashed.docs.length === 0) return { ok: true }
 
     const conversationIds = trashed.docs.map((c) => c.id)
-    await payload.delete({
+    await db.delete({
       collection: 'messages',
       where: { conversation: { in: conversationIds } },
-      ...as,
     })
-    await payload.delete({
+    await db.delete({
       collection: 'conversations',
       where: { id: { in: conversationIds } },
-      ...as,
     })
 
     revalidatePath('/crm/mailbox')

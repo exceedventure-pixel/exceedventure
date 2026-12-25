@@ -31,21 +31,44 @@ import { relId } from '@/crm/parse'
  */
 export default async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const { payload, user, as } = await crmQuery()
+  const { db, user } = await crmQuery()
 
-  const client = await payload.findByID({ collection: 'clients', id, depth: 0, ...as }).catch(() => null)
+  const client = await db.findByID({ collection: 'clients', id, depth: 0 }).catch(() => null)
   if (!client) notFound()
 
   const [projects, invoices, contacts, resources, messages, accounts, team, payments] =
     await Promise.all([
-      payload.find({ collection: 'projects', where: { client: { equals: id } }, limit: 50, depth: 0, ...as }),
-      payload.find({ collection: 'invoices', where: { client: { equals: id } }, limit: 50, sort: '-issueDate', depth: 0, ...as }),
-      payload.find({ collection: 'contacts', where: { client: { equals: id } }, limit: 50, depth: 0, ...as }),
-      payload.find({ collection: 'resources', where: { client: { equals: id } }, limit: 50, sort: 'order', depth: 0, ...as }),
-      payload.find({ collection: 'messages', where: { client: { equals: id } }, limit: 50, sort: 'createdAt', depth: 0, ...as }),
-      payload.find({ collection: 'client-accounts', where: { client: { equals: id } }, limit: 20, depth: 0, ...as }),
-      payload.find({ collection: 'crm-accounts', limit: 100, sort: 'name', depth: 0, ...as }),
-      payload.find({ collection: 'payments', where: { client: { equals: id } }, limit: 100, depth: 0, ...as }),
+      db.find({ collection: 'projects', where: { client: { equals: id } }, limit: 50, depth: 0 }),
+      db.find({
+        collection: 'invoices',
+        where: { client: { equals: id } },
+        limit: 50,
+        sort: '-issueDate',
+        depth: 0,
+      }),
+      db.find({ collection: 'contacts', where: { client: { equals: id } }, limit: 50, depth: 0 }),
+      db.find({
+        collection: 'resources',
+        where: { client: { equals: id } },
+        limit: 50,
+        sort: 'order',
+        depth: 0,
+      }),
+      db.find({
+        collection: 'messages',
+        where: { client: { equals: id } },
+        limit: 50,
+        sort: 'createdAt',
+        depth: 0,
+      }),
+      db.find({
+        collection: 'client-accounts',
+        where: { client: { equals: id } },
+        limit: 20,
+        depth: 0,
+      }),
+      db.find({ collection: 'crm-accounts', limit: 100, sort: 'name', depth: 0 }),
+      db.find({ collection: 'payments', where: { client: { equals: id } }, limit: 100, depth: 0 }),
     ])
 
   const outstanding = invoices.docs
@@ -54,7 +77,9 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
   const received = payments.docs.reduce((s, p) => s + (p.amount ?? 0), 0)
 
   const wide = isWideStaffUser(user)
-  const assigned = (client.assignedTo ?? []).map((a) => relId(a)).filter(Boolean) as (string | number)[]
+  const assigned = (client.assignedTo ?? []).map((a) => relId(a)).filter(Boolean) as (
+    string | number
+  )[]
   const assignedNames = team.docs
     .filter((m) => assigned.some((a) => String(a) === String(m.id)))
     .map((m) => m.name || m.email)
@@ -128,12 +153,13 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
                 {projects.docs.map((p) => (
                   <tr key={p.id} className="hover:bg-muted/40">
                     <td className="px-4 py-2.5">
-                      <Link href={`/crm/projects/${p.id}`} className="font-medium hover:text-primary">
+                      <Link
+                        href={`/crm/projects/${p.id}`}
+                        className="font-medium hover:text-primary"
+                      >
                         {p.name}
                       </Link>
-                      {p.code && (
-                        <div className="text-[11px] text-muted-foreground">{p.code}</div>
-                      )}
+                      {p.code && <div className="text-[11px] text-muted-foreground">{p.code}</div>}
                     </td>
                     <td className="px-4 py-2.5">
                       <Badge tone={toneFor(p.status)}>{humanise(p.status)}</Badge>
@@ -269,7 +295,10 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
                     </p>
                     <Card className="divide-y divide-border text-sm">
                       {items.map((r) => (
-                        <div key={r.id} className="flex items-start justify-between gap-3 px-4 py-2.5">
+                        <div
+                          key={r.id}
+                          className="flex items-start justify-between gap-3 px-4 py-2.5"
+                        >
                           <a
                             href={r.url ?? '#'}
                             target="_blank"

@@ -4,7 +4,6 @@ import { ArrowUpRight } from 'lucide-react'
 
 import { cn } from '@/utilities/ui'
 import { OPEN_COMMERCE } from '@/config/divisions'
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { largeButton, tealButton } from '@/utilities/ctaStyles'
@@ -23,12 +22,10 @@ const DESCRIPTION =
   'Open Commerce by Exceed Venture is one panel for messages, orders, stock and couriers, built for Bangladeshi shops that sell on Facebook and Messenger.'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('open-commerce').catch(() => null)
   return generatePageMeta({
     slug: 'open-commerce',
-    seoDoc,
-    fallbackTitle: 'Open Commerce: Order Management for Facebook Shops',
-    fallbackDescription: DESCRIPTION,
+    title: 'Open Commerce: Order Management for Facebook Shops',
+    description: DESCRIPTION,
   })
 }
 

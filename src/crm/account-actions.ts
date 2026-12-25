@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { checkPassword } from '@/db/accounts'
 import { areaFromForm, crmQuery, isAdminUser, isStaffUser } from './data'
 import { notifyAccount, notifyStaff } from './notify'
 import { sendEmail } from './email'
@@ -20,7 +21,7 @@ import { fail, optional, relId, str, type ActionResult } from './parse'
 
 export async function inviteTeammate(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const email = str(form.get('email')).toLowerCase()
     const password = str(form.get('password'))
     const name = optional(str(form.get('name')))
@@ -30,10 +31,9 @@ export async function inviteTeammate(form: FormData): Promise<ActionResult> {
     if (password.length < 10)
       return { ok: false, message: 'Password must be at least 10 characters.' }
 
-    await payload.create({
+    await db.create({
       collection: 'crm-accounts',
-      data: { email, password, name, role } as never,
-      ...as,
+      data: { email, password, name, role },
     })
 
     // Sending the credentials is the point of an invite — without it somebody
@@ -49,7 +49,7 @@ export async function inviteTeammate(form: FormData): Promise<ActionResult> {
 
 export async function setTeammateRole(id: string, role: string): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery()
+    const { db, user } = await crmQuery()
 
     // A stronger rule than the field guard: an admin must not demote *itself*
     // and lock the last admin out of account management by accident.
@@ -57,15 +57,16 @@ export async function setTeammateRole(id: string, role: string): Promise<ActionR
       return { ok: false, message: 'You cannot change your own role.' }
     }
 
-    const target = await payload.findByID({ collection: 'crm-accounts', id, depth: 0, ...as })
+    const target = await db.findByID({ collection: 'crm-accounts', id, depth: 0 })
     if (target.isEnvManaged) {
       return {
         ok: false,
-        message: 'This is the recovery account from CRM_ADMIN_EMAIL — change it in the environment.',
+        message:
+          'This is the recovery account from CRM_ADMIN_EMAIL — change it in the environment.',
       }
     }
 
-    await payload.update({ collection: 'crm-accounts', id, data: { role } as never, ...as })
+    await db.update({ collection: 'crm-accounts', id, data: { role } })
     revalidatePath('/crm/team')
     return { ok: true }
   } catch (err) {
@@ -75,22 +76,21 @@ export async function setTeammateRole(id: string, role: string): Promise<ActionR
 
 export async function setTeammatePaused(id: string, paused: boolean): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery()
+    const { db, user } = await crmQuery()
 
     if (String(user?.id) === String(id)) {
       return { ok: false, message: 'You cannot pause your own account.' }
     }
 
-    const target = await payload.findByID({ collection: 'crm-accounts', id, depth: 0, ...as })
+    const target = await db.findByID({ collection: 'crm-accounts', id, depth: 0 })
     if (target.isEnvManaged) {
       return { ok: false, message: 'The recovery account cannot be paused.' }
     }
 
-    await payload.update({
+    await db.update({
       collection: 'crm-accounts',
       id,
-      data: { isPaused: paused } as never,
-      ...as,
+      data: { isPaused: paused },
     })
     revalidatePath('/crm/team')
     return { ok: true }
@@ -101,7 +101,7 @@ export async function setTeammatePaused(id: string, paused: boolean): Promise<Ac
 
 export async function removeTeammate(id: string): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery()
+    const { db, user } = await crmQuery()
 
     if (String(user?.id) === String(id)) {
       return { ok: false, message: 'You cannot delete your own account.' }
@@ -110,12 +110,11 @@ export async function removeTeammate(id: string): Promise<ActionResult> {
 
     // Refuse to remove the last admin — otherwise nobody can manage accounts,
     // invite anyone, or undo it.
-    const admins = await payload.count({
+    const admins = await db.count({
       collection: 'crm-accounts',
       where: { and: [{ role: { equals: 'admin' } }, { isPaused: { not_equals: true } }] },
-      ...as,
     })
-    const target = await payload.findByID({ collection: 'crm-accounts', id, depth: 0, ...as })
+    const target = await db.findByID({ collection: 'crm-accounts', id, depth: 0 })
     if (target.isEnvManaged) {
       return { ok: false, message: 'The recovery account cannot be removed.' }
     }
@@ -123,7 +122,7 @@ export async function removeTeammate(id: string): Promise<ActionResult> {
       return { ok: false, message: 'This is the last admin — promote someone else first.' }
     }
 
-    await payload.delete({ collection: 'crm-accounts', id, ...as })
+    await db.delete({ collection: 'crm-accounts', id })
     revalidatePath('/crm/team')
     return { ok: true }
   } catch (err) {
@@ -141,26 +140,21 @@ export async function removeTeammate(id: string): Promise<ActionResult> {
  * approval email and the in-app notification happen with it, rather than the
  * client discovering their account works by trying again.
  */
-export async function setClientAccountStatus(
-  id: string,
-  status: string,
-): Promise<ActionResult> {
+export async function setClientAccountStatus(id: string, status: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
 
-    const account = await payload.update({
+    const account = await db.update({
       collection: 'client-accounts',
       id,
-      data: { approvalStatus: status } as never,
+      data: { approvalStatus: status },
       depth: 0,
-      ...as,
     })
 
     if (status === 'active' || status === 'rejected') {
       const approved = status === 'active'
       void notifyAccount(
         {
-          payload,
           side: 'client',
           accountId: id,
           type: approved ? 'accessApproved' : 'accessRejected',
@@ -198,42 +192,37 @@ export async function setClientAccountStatus(
  */
 export async function reassignClientAccount(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     const id = str(form.get('id'))
     const clientId = str(form.get('client'))
     if (!id || !clientId) return { ok: false, message: 'Choose a company.' }
 
-    const account = await payload.findByID({
+    const account = await db.findByID({
       collection: 'client-accounts',
       id,
       depth: 0,
-      ...as,
     })
     const previous = relId(account.client)
 
-    await payload.update({
+    await db.update({
       collection: 'client-accounts',
       id,
-      data: { client: Number(clientId) } as never,
-      ...as,
+      data: { client: Number(clientId) },
     })
 
     // If the company they came from was the auto-created shell and nothing else
     // is attached to it, remove it rather than leaving a duplicate in the list.
     if (previous && String(previous) !== String(clientId)) {
       const [accounts, projects, invoices] = await Promise.all([
-        payload.count({
+        db.count({
           collection: 'client-accounts',
           where: { client: { equals: previous } },
-          ...as,
         }),
-        payload.count({ collection: 'projects', where: { client: { equals: previous } }, ...as }),
-        payload.count({ collection: 'invoices', where: { client: { equals: previous } }, ...as }),
+        db.count({ collection: 'projects', where: { client: { equals: previous } } }),
+        db.count({ collection: 'invoices', where: { client: { equals: previous } } }),
       ])
       if (accounts.totalDocs === 0 && projects.totalDocs === 0 && invoices.totalDocs === 0) {
-        await payload
-          .delete({ collection: 'clients', id: previous, ...as })
-          .catch(() => undefined)
+        await db.delete({ collection: 'clients', id: previous }).catch(() => undefined)
       }
     }
 
@@ -247,10 +236,10 @@ export async function reassignClientAccount(form: FormData): Promise<ActionResul
 
 export async function deleteClientAccount(id: string): Promise<ActionResult> {
   try {
-    const { payload, as } = await crmQuery()
+    const { db } = await crmQuery()
     // The login goes; the company, its projects and its invoices stay. Deleting
     // an account must never quietly remove billing history.
-    await payload.delete({ collection: 'client-accounts', id, ...as })
+    await db.delete({ collection: 'client-accounts', id })
     revalidatePath('/crm/requests')
     return { ok: true }
   } catch (err) {
@@ -270,7 +259,7 @@ export async function deleteClientAccount(id: string): Promise<ActionResult> {
  */
 export async function updateMyProfile(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery(areaFromForm(form.get('area')))
+    const { db, user } = await crmQuery(areaFromForm(form.get('area')))
     if (!user) return { ok: false, message: 'Not signed in.' }
 
     const staff = isStaffUser(user)
@@ -290,11 +279,10 @@ export async function updateMyProfile(form: FormData): Promise<ActionResult> {
           bio: optional(str(form.get('bio'))),
         }
 
-    await payload.update({
+    await db.update({
       collection: staff ? 'crm-accounts' : 'client-accounts',
       id: user.id,
-      data: data as never,
-      ...as,
+      data: data,
     })
 
     revalidatePath(staff ? '/crm/account' : '/portal/account')
@@ -307,13 +295,12 @@ export async function updateMyProfile(form: FormData): Promise<ActionResult> {
 /**
  * Password change, current password required.
  *
- * Payload's update would happily set a new password from a valid session alone.
- * Re-authenticating first means a borrowed laptop or a stolen cookie cannot be
+ * Being signed in is not enough on its own. Re-authenticating first means a borrowed laptop or a stolen cookie cannot be
  * turned into permanent ownership of the account.
  */
 export async function changeMyPassword(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery(areaFromForm(form.get('area')))
+    const { db, user } = await crmQuery(areaFromForm(form.get('area')))
     if (!user) return { ok: false, message: 'Not signed in.' }
 
     const current = str(form.get('currentPassword'))
@@ -325,21 +312,14 @@ export async function changeMyPassword(form: FormData): Promise<ActionResult> {
 
     const collection = isStaffUser(user) ? 'crm-accounts' : 'client-accounts'
 
-    try {
-      await payload.login({
-        collection,
-        data: { email: user.email, password: current },
-        overrideAccess: true,
-      })
-    } catch {
+    if (!(await checkPassword(collection, user.email, current))) {
       return { ok: false, message: 'Your current password is not right.' }
     }
 
-    await payload.update({
+    await db.update({
       collection,
       id: user.id,
-      data: { password: next } as never,
-      ...as,
+      data: { password: next },
     })
 
     return { ok: true }
@@ -359,25 +339,23 @@ export async function changeMyPassword(form: FormData): Promise<ActionResult> {
  */
 export async function requestAccountDeletion(form: FormData): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery('client-accounts')
+    const { db, user } = await crmQuery('client-accounts')
     if (!user) return { ok: false, message: 'Not signed in.' }
 
     const reason = optional(str(form.get('reason')))
 
-    await payload.update({
+    await db.update({
       collection: 'client-accounts',
       id: user.id,
       data: {
         deletionRequested: true,
         deletionRequestedAt: new Date().toISOString(),
         deletionReason: reason,
-      } as never,
-      ...as,
+      },
     })
 
     void notifyStaff(
       {
-        payload,
         type: 'deletionRequested',
         title: 'Account deletion requested',
         message: `${user.name || user.email} asked to close their account.`,
@@ -402,18 +380,17 @@ export async function requestAccountDeletion(form: FormData): Promise<ActionResu
 
 export async function cancelDeletionRequest(): Promise<ActionResult> {
   try {
-    const { payload, user, as } = await crmQuery('client-accounts')
+    const { db, user } = await crmQuery('client-accounts')
     if (!user) return { ok: false, message: 'Not signed in.' }
 
-    await payload.update({
+    await db.update({
       collection: 'client-accounts',
       id: user.id,
       data: {
         deletionRequested: false,
         deletionRequestedAt: null,
         deletionReason: null,
-      } as never,
-      ...as,
+      },
     })
 
     revalidatePath('/portal/account')

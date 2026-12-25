@@ -19,47 +19,50 @@ import { relName } from '@/crm/parse'
 
 /** Staff dashboard — the numbers that matter plus the live worklists. */
 export default async function CrmDashboard() {
-  const { payload, user, as } = await crmQuery()
+  const { db, user } = await crmQuery()
   const wide = isWideStaffUser(user)
 
-  const [clients, projects, invoicesAll, pendingAccounts, openRequests, recentProjects, unpaid, myTasks] =
-    await Promise.all([
-      payload.count({ collection: 'clients', ...as }),
-      payload.count({
-        collection: 'projects',
-        where: { status: { not_in: ['completed', 'cancelled'] } },
-        ...as,
-      }),
-      // Totals need every invoice, so this is a find rather than a count.
-      payload.find({ collection: 'invoices', limit: 1000, pagination: false, depth: 0, ...as }),
-      payload.count({
-        collection: 'client-accounts',
-        where: { approvalStatus: { equals: 'pending' } },
-        ...as,
-      }),
-      payload.count({
-        collection: 'project-requests',
-        where: { status: { in: ['new', 'review'] } },
-        ...as,
-      }),
-      payload.find({ collection: 'projects', limit: 6, sort: '-updatedAt', depth: 1, ...as }),
-      payload.find({
-        collection: 'invoices',
-        where: { status: { in: ['sent', 'overdue'] } },
-        limit: 6,
-        sort: 'dueDate',
-        depth: 1,
-        ...as,
-      }),
-      payload.find({
-        collection: 'tasks',
-        where: { and: [{ assignee: { equals: user?.id } }, { status: { not_equals: 'done' } }] },
-        limit: 6,
-        sort: 'dueDate',
-        depth: 1,
-        ...as,
-      }),
-    ])
+  const [
+    clients,
+    projects,
+    invoicesAll,
+    pendingAccounts,
+    openRequests,
+    recentProjects,
+    unpaid,
+    myTasks,
+  ] = await Promise.all([
+    db.count({ collection: 'clients' }),
+    db.count({
+      collection: 'projects',
+      where: { status: { not_in: ['completed', 'cancelled'] } },
+    }),
+    // Totals need every invoice, so this is a find rather than a count.
+    db.find({ collection: 'invoices', limit: 1000, pagination: false, depth: 0 }),
+    db.count({
+      collection: 'client-accounts',
+      where: { approvalStatus: { equals: 'pending' } },
+    }),
+    db.count({
+      collection: 'project-requests',
+      where: { status: { in: ['new', 'review'] } },
+    }),
+    db.find({ collection: 'projects', limit: 6, sort: '-updatedAt', depth: 1 }),
+    db.find({
+      collection: 'invoices',
+      where: { status: { in: ['sent', 'overdue'] } },
+      limit: 6,
+      sort: 'dueDate',
+      depth: 1,
+    }),
+    db.find({
+      collection: 'tasks',
+      where: { and: [{ assignee: { equals: user?.id } }, { status: { not_equals: 'done' } }] },
+      limit: 6,
+      sort: 'dueDate',
+      depth: 1,
+    }),
+  ])
 
   const outstanding = invoicesAll.docs
     .filter((i) => i.status === 'sent' || i.status === 'overdue')

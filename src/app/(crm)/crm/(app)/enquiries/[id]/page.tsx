@@ -3,15 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Inbox } from 'lucide-react'
 import { crmQuery } from '@/crm/data'
-import {
-  PageHeader,
-  Card,
-  Section,
-  Badge,
-  toneFor,
-  humanise,
-  DateText,
-} from '@/crm/ui/primitives'
+import { PageHeader, Card, Section, Badge, toneFor, humanise, DateText } from '@/crm/ui/primitives'
 import {
   EnquiryStatusControl,
   EnquiryAssignControl,
@@ -25,16 +17,14 @@ import { relId, relName } from '@/crm/parse'
 /** One enquiry: what they said, and everything you can do about it. */
 export default async function EnquiryDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const { payload, as } = await crmQuery()
+  const { db } = await crmQuery()
 
-  const enquiry = await payload
-    .findByID({ collection: 'enquiries', id, depth: 1, ...as })
-    .catch(() => null)
+  const enquiry = await db.findByID({ collection: 'enquiries', id, depth: 1 }).catch(() => null)
   if (!enquiry) notFound()
 
   const [team, clients] = await Promise.all([
-    payload.find({ collection: 'crm-accounts', limit: 100, sort: 'name', depth: 0, ...as }),
-    payload.find({ collection: 'clients', limit: 200, sort: 'name', depth: 0, ...as }),
+    db.find({ collection: 'crm-accounts', limit: 100, sort: 'name', depth: 0 }),
+    db.find({ collection: 'clients', limit: 200, sort: 'name', depth: 0 }),
   ])
 
   const teamOptions = team.docs.map((m) => ({ label: m.name || m.email, value: String(m.id) }))

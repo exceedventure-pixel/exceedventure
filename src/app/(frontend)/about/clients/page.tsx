@@ -4,7 +4,6 @@ import React from 'react'
 import { ArrowRight } from 'lucide-react'
 
 import { CLIENT_STUDIES, LIVE_INDUSTRIES } from '@/config/catalog'
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { LetsTalkSection } from '@/components/LetsTalk'
@@ -18,12 +17,10 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('about/clients').catch(() => null)
   return generatePageMeta({
     slug: 'about/clients',
-    seoDoc,
-    fallbackTitle: 'Clients',
-    fallbackDescription: 'The organisations we work with, by industry.',
+    title: 'Clients',
+    description: 'The organisations we work with, by industry.',
   })
 }
 

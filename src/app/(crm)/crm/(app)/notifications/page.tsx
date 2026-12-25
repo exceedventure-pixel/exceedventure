@@ -6,23 +6,21 @@ import { NotificationList } from '@/crm/ui/NotificationList'
 
 /** Everything the bell has shown you, kept. */
 export default async function CrmNotificationsPage() {
-  const { payload, user, as } = await crmQuery()
+  const { db, user } = await crmQuery()
 
   const where = { staffRecipient: { equals: user?.id } }
 
   const [notifications, unread] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'notifications',
       where,
       limit: 100,
       sort: '-createdAt',
       depth: 0,
-      ...as,
     }),
-    payload.count({
+    db.count({
       collection: 'notifications',
       where: { and: [where, { read: { not_equals: true } }] },
-      ...as,
     }),
   ])
 

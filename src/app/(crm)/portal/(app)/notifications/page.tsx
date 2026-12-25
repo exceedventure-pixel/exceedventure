@@ -6,23 +6,21 @@ import { NotificationList } from '@/crm/ui/NotificationList'
 
 /** Everything the bell has shown you, kept. */
 export default async function PortalNotificationsPage() {
-  const { payload, user, as } = await portalQuery()
+  const { db, user } = await portalQuery()
 
   const where = { clientRecipient: { equals: user?.id } }
 
   const [notifications, unread] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'notifications',
       where,
       limit: 100,
       sort: '-createdAt',
       depth: 0,
-      ...as,
     }),
-    payload.count({
+    db.count({
       collection: 'notifications',
       where: { and: [where, { read: { not_equals: true } }] },
-      ...as,
     }),
   ])
 

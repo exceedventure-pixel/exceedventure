@@ -25,24 +25,22 @@ import { relName } from '@/crm/parse'
  * for them at all, so they arrived by email and got lost.
  */
 export default async function RequestsPage() {
-  const { payload, as } = await crmQuery()
+  const { db } = await crmQuery()
 
   const [accounts, projectRequests, clients] = await Promise.all([
-    payload.find({
+    db.find({
       collection: 'client-accounts',
       limit: 200,
       sort: '-createdAt',
       depth: 1,
-      ...as,
     }),
-    payload.find({
+    db.find({
       collection: 'project-requests',
       limit: 100,
       sort: '-createdAt',
       depth: 1,
-      ...as,
     }),
-    payload.find({ collection: 'clients', limit: 200, sort: 'name', depth: 0, ...as }),
+    db.find({ collection: 'clients', limit: 200, sort: 'name', depth: 0 }),
   ])
 
   const openRequests = projectRequests.docs.filter(

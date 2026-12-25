@@ -16,7 +16,7 @@ import {
 import { SearchBox, FilterTabs, Pager, ViewToggle } from '@/crm/ui/Filters'
 import { CardGrid, ClientCard } from '@/crm/ui/cards'
 import { ClientForm } from '@/crm/ui/forms'
-import type { Where } from 'payload'
+import type { Where } from '@/db/types'
 
 /**
  * The client list, as a table or as cards.
@@ -47,7 +47,7 @@ export default async function ClientsPage({
   const page = Math.max(1, Number(pageParam) || 1)
   // Cards are the default; only an explicit `?view=list` switches to the table.
   const asCards = view !== 'list'
-  const { payload, user, as } = await crmQuery()
+  const { db, user } = await crmQuery()
 
   const filters: Where[] = []
   if (status) filters.push({ status: { equals: status } })
@@ -62,14 +62,13 @@ export default async function ClientsPage({
     })
   }
 
-  const clients = await payload.find({
+  const clients = await db.find({
     collection: 'clients',
     where: filters.length ? { and: filters } : undefined,
     limit: PAGE_SIZE,
     page,
     sort: 'name',
     depth: 0,
-    ...as,
   })
 
   /**

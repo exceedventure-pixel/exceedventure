@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 import React from 'react'
 import { Mail, MapPin, Phone, ArrowRight } from 'lucide-react'
 
-import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { jsonLdScript, webPageSchema, breadcrumbSchema } from '@/utilities/jsonld'
 import siteConfig from '@/config/site'
+import { getSiteSettings } from '@/utilities/getSiteSettings'
 import { socialIcons } from '@/components/SocialIcons'
 import { Reveal } from '@/components/Reveal'
 
@@ -13,8 +13,7 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seoDoc = await getPageSEO('contact').catch(() => null)
-  return generatePageMeta({ slug: 'contact', seoDoc, fallbackTitle: 'Contact' })
+  return generatePageMeta({ slug: 'contact', title: 'Contact' })
 }
 
 /**
@@ -47,8 +46,8 @@ export default async function ContactPage({
 }: {
   searchParams: Promise<{ sent?: string }>
 }) {
-  const seoDoc = await getPageSEO('contact').catch(() => null)
   const { contact, social } = siteConfig
+  const settings = await getSiteSettings()
   // The plain form POST redirects back with ?sent=, so the page still confirms
   // a submission for anyone without JavaScript.
   const { sent } = await searchParams
@@ -60,19 +59,19 @@ export default async function ContactPage({
   // Only the channels that are actually configured — an empty "Address" block
   // with a placeholder pin is worse than no block.
   const channels = [
-    contact.email && {
+    settings.email && {
       key: 'email',
       Icon: Mail,
       label: 'Email us',
-      value: contact.email,
-      href: `mailto:${contact.email}`,
+      value: settings.email,
+      href: `mailto:${settings.email}`,
     },
-    contact.phone && {
+    settings.phone && {
       key: 'phone',
       Icon: Phone,
       label: 'Call us',
-      value: contact.phone,
-      href: `tel:${contact.phone.replace(/\s+/g, '')}`,
+      value: settings.phone,
+      href: settings.phoneHref,
     },
     contact.address && {
       key: 'address',
@@ -96,9 +95,8 @@ export default async function ContactPage({
         dangerouslySetInnerHTML={{
           __html: jsonLdScript([
             webPageSchema({
-              name: seoDoc?.meta?.title ?? 'Contact',
+              name: 'Contact',
               description:
-                seoDoc?.meta?.description ??
                 `Get in touch with ${siteConfig.name}. We would love to hear about your project.`,
               url: `${siteConfig.url}/contact`,
               type: 'ContactPage',

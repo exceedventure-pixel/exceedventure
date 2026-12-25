@@ -110,7 +110,11 @@ export const ConvertForm: React.FC<{
         <input type="hidden" name="id" value={id} />
         <div className="space-y-3">
           <Field label="Existing company" hint="Pick one if they are already a client.">
-            <Select name="client" defaultValue="" options={[{ label: '— New company —', value: '' }, ...clients]} />
+            <Select
+              name="client"
+              defaultValue=""
+              options={[{ label: '— New company —', value: '' }, ...clients]}
+            />
           </Field>
           <Field label="New company name" hint="Used only when no existing company is chosen.">
             <Input name="name" defaultValue={suggestedName} />

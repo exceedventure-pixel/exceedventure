@@ -15,9 +15,10 @@ import { CaseStudyCard } from '@/components/Catalog/CaseStudyCard'
 import { PlaceholderNote } from '@/components/Catalog/Placeholder'
 import { cardSurface, tagClass } from '@/components/Catalog/styles'
 
-export const dynamicParams = false
 export const revalidate = 3600
 
+// Not `dynamicParams = false`: with it, clearing the cache from the CRM turns
+// every one of these pages into a 404. Unknown slugs reach notFound() below.
 export function generateStaticParams() {
   return CASE_STUDIES.map((c) => ({ slug: c.slug }))
 }
@@ -30,8 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!study) return {}
   return generatePageMeta({
     slug: `work/${study.slug}`,
-    fallbackTitle: `${study.client} — Case Study`,
-    fallbackDescription: study.summary ?? `${study.client}: a project by Exceed Venture.`,
+    title: `${study.client} — Case Study`,
+    description: study.summary ?? `${study.client}: a project by Exceed Venture.`,
   })
 }
 
