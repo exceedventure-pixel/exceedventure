@@ -35,8 +35,8 @@ const BUDGETS = [
 const COUNTRIES = ['Bangladesh', 'United Kingdom', 'Other']
 
 const inputClass =
-  'w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-2 focus:ring-ring/30'
-const labelClass = 'mb-1.5 block text-xs font-medium text-muted-foreground'
+  'w-full rounded-xl border border-input bg-background px-4 py-3 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-2 focus:ring-ring/30'
+const labelClass = 'mb-1.5 block text-sm font-medium text-muted-foreground'
 
 type FormProps = {
   variant?: 'short' | 'full'
@@ -83,7 +83,7 @@ const BriefForm: React.FC<FormProps & { sent: string | null }> = ({
       {sent === '1' && (
         <p
           role="status"
-          className="mb-4 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
+          className="mb-4 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300"
         >
           Thanks, we have your brief and will reply within one business day.
         </p>
@@ -91,7 +91,7 @@ const BriefForm: React.FC<FormProps & { sent: string | null }> = ({
       {sent === 'error' && (
         <p
           role="alert"
-          className="mb-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          className="mb-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
         >
           That did not go through. Please check your email address and try again.
         </p>
@@ -232,7 +232,7 @@ const BriefForm: React.FC<FormProps & { sent: string | null }> = ({
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button type="submit" className={cn(tealButton, 'min-h-11 px-6 text-sm')}>
+          <button type="submit" className={cn(tealButton, 'min-h-12 px-7 text-base')}>
             Send brief
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -241,7 +241,7 @@ const BriefForm: React.FC<FormProps & { sent: string | null }> = ({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1da851]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 text-base font-semibold text-white transition-colors hover:bg-[#1da851]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Chat on WhatsApp

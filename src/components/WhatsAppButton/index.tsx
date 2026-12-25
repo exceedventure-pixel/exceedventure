@@ -28,14 +28,9 @@ export async function WhatsAppButton() {
       aria-label={whatsapp ? `Chat with us on WhatsApp — ${whatsapp}` : 'Chat with us on WhatsApp'}
       className={[
         'group fixed z-50 flex items-center rounded-full bg-[#25d366] p-3 text-white',
-        /*
-         * Pinned to the content's right edge rather than the window's, so it
-         * sits inside the page instead of floating out in the margin. The
-         * container is padded 2rem from md, and above 1800px it also pulls
-         * back to 85% of the window — that last stop leaves 7.5vw of margin
-         * either side, which is what the calc adds back.
-         */
-        'right-5 md:right-8 [@media(width>=1800px)]:right-[calc(7.5vw+2rem)]',
+        // In the corner, level with the container's gutter on small screens and
+        // tucked into it on large ones.
+        'right-5 md:right-8',
         // Clears the iOS home indicator on phones; the calc collapses to the
         // plain 1.25rem everywhere else.
         'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]',

@@ -54,8 +54,8 @@ export default async function ContactPage({
   const { sent } = await searchParams
 
   const inputClass =
-    'w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-2 focus:ring-ring/30'
-  const labelClass = 'mb-1.5 block text-xs font-medium text-muted-foreground'
+    'w-full rounded-xl border border-input bg-background px-4 py-3 text-base outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-2 focus:ring-ring/30'
+  const labelClass = 'mb-1.5 block text-sm font-medium text-muted-foreground'
 
   // Only the channels that are actually configured — an empty "Address" block
   // with a placeholder pin is worse than no block.
@@ -118,33 +118,16 @@ export default async function ContactPage({
         data-header-transparent=""
         className="relative -mt-[var(--header-h)] flex min-h-svh items-center overflow-hidden pb-6 pt-[calc(var(--header-h)+1.5rem)] lg:pb-0 lg:pt-[var(--header-h)]"
       >
-        {/* Background glow, carried over from the old hero so the page still
-            feels part of the marketing site. Masked at the foot so the section's
-            clip does not end it on a hard line. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-full max-w-7xl -translate-x-1/2 [mask-image:linear-gradient(to_bottom,#000_0%,#000_62%,transparent_100%)]"
-        >
-          <div className="absolute left-1/4 top-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute bottom-10 right-1/4 h-96 w-96 rounded-full bg-secondary/10 blur-3xl" />
-        </div>
-
         <div className="container w-full">
           <div className="grid items-center gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
             {/* ── Left: who to talk to ───────────────────────────────────── */}
             <Reveal className="flex flex-col">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                Contact
-              </p>
-              <h1 className="mt-1.5 text-2xl font-bold leading-[1.15] tracking-tight sm:text-4xl xl:text-5xl">
-                Let&rsquo;s build something
-                <span className="text-primary"> worth talking about.</span>
-              </h1>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:text-base">
+              <h1 className="type-headline">Let&rsquo;s build something worth talking about.</h1>
+              <p className="type-lede mt-5 max-w-xl text-muted-foreground">
                 Tell us what you have in mind and we will come back to you within one business day.
               </p>
 
-              <div className="mt-4 flex flex-col gap-2 sm:mt-6 sm:gap-2.5">
+              <div className="mt-8 flex flex-col gap-2 sm:mt-10 sm:gap-2.5">
                 {channels.map(({ key, Icon, label, value, href }) => {
                   const body = (
                     <>
@@ -152,10 +135,10 @@ export default async function ContactPage({
                         <Icon className="h-4.5 w-4.5" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                        <span className="block text-sm font-medium text-muted-foreground">
                           {label}
                         </span>
-                        <span className="block truncate whitespace-pre-line text-sm font-medium">
+                        <span className="block truncate whitespace-pre-line text-base font-medium">
                           {value}
                         </span>
                       </span>
@@ -183,9 +166,7 @@ export default async function ContactPage({
 
               {social.length > 0 && (
                 <div className="mt-4 flex items-center gap-4 sm:mt-6">
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    Follow
-                  </span>
+                  <span className="text-sm font-medium text-muted-foreground">Follow</span>
                   <div className="-mx-2 flex items-center">
                     {social.map((item) => {
                       const Icon = socialIcons[item.icon]
@@ -209,14 +190,11 @@ export default async function ContactPage({
             </Reveal>
 
             {/* ── Right: the form ────────────────────────────────────────── */}
-            <Reveal
-              delay={120}
-              className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:p-7"
-            >
+            <Reveal delay={120} className="rounded-3xl bg-surface p-4 sm:p-5 lg:p-7">
               {sent === '1' && (
                 <p
                   role="status"
-                  className="mb-4 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
+                  className="mb-4 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300"
                 >
                   Thanks — we have your message and will reply within one business day.
                 </p>
@@ -224,7 +202,7 @@ export default async function ContactPage({
               {sent === 'error' && (
                 <p
                   role="alert"
-                  className="mb-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                  className="mb-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
                 >
                   That did not go through. Please check your email address and try again.
                 </p>
@@ -249,7 +227,7 @@ export default async function ContactPage({
                 />
                 {/* Name and email share a row so the form is four rows, not six —
                     the single biggest saving on a page that must not scroll. */}
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                   <div>
                     <label htmlFor="name" className={labelClass}>
                       Name <span className="text-destructive">*</span>
@@ -309,7 +287,7 @@ export default async function ContactPage({
 
                 <button
                   type="submit"
-                  className="group inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-brand-teal px-8 text-lg font-medium text-black transition-colors hover:bg-brand-teal/85"
                 >
                   Send message
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -317,7 +295,7 @@ export default async function ContactPage({
 
                 {/* Fine print, and the first thing to go on a very short phone —
                     the reply-time promise is already in the intro above. */}
-                <p className="hidden text-center text-[11px] text-muted-foreground min-[400px]:block">
+                <p className="hidden text-center text-sm text-muted-foreground min-[400px]:block">
                   No newsletters, no sales sequences.
                 </p>
               </form>

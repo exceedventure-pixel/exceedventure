@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { cn } from '@/utilities/ui'
 import {
   CASE_STUDIES,
-  INDUSTRIES,
+  LIVE_INDUSTRIES,
   SERVICES,
   type IndustrySlug,
   type ServiceSlug,
@@ -43,7 +43,7 @@ const GridWithParams: React.FC = () => {
   return (
     <Grid
       initialService={SERVICES.find((x) => x.slug === s)?.slug ?? null}
-      initialIndustry={INDUSTRIES.find((x) => x.slug === i)?.slug ?? null}
+      initialIndustry={LIVE_INDUSTRIES.find((x) => x.slug === i)?.slug ?? null}
     />
   )
 }
@@ -106,7 +106,7 @@ const Grid: React.FC<{
           <button type="button" className={chip(!industry)} onClick={() => setIndustry(null)}>
             All
           </button>
-          {INDUSTRIES.map((i) => (
+          {LIVE_INDUSTRIES.map((i) => (
             <button
               key={i.slug}
               type="button"

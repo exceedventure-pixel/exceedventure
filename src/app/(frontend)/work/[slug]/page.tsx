@@ -58,7 +58,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <section className="pb-12 pt-8 sm:pb-16 sm:pt-10">
         <Breadcrumb trail={trail} />
         <div className="container mt-8">
-          <div className="mx-auto max-w-6xl">
+          <div>
             <div className="flex flex-wrap gap-1.5">
               {study.industries.map((i) => (
                 <Link key={i} href={getIndustry(i)?.href ?? '/industries'} className={tagClass}>
@@ -66,6 +66,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 </Link>
               ))}
               {study.country && <span className={tagClass}>{study.country}</span>}
+              {study.own && <span className={tagClass}>Our own brand</span>}
             </div>
             <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
               {study.client}
@@ -137,13 +138,13 @@ export default async function CaseStudyPage({ params }: Props) {
       </section>
 
       {more.length > 0 && (
-        <section className="bg-muted/30 py-16">
+        <section className="bg-surface py-16">
           <div className="container">
-            <div className="mx-auto max-w-6xl">
+            <div>
               <h2 className="mb-8 text-2xl font-bold tracking-tight sm:text-3xl">
                 More in this industry
               </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 {more.map((c) => (
                   <CaseStudyCard key={c.slug} study={c} />
                 ))}

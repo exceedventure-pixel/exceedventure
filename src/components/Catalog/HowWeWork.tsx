@@ -26,32 +26,24 @@ const STEPS: { title: string; body: string }[] = [
 
 /** The four steps, as a numbered sheet. Used on the home and About pages. */
 export const HowWeWork: React.FC<{ id?: string }> = ({ id = 'how-we-work-heading' }) => (
-  <section className="py-16 sm:py-20" aria-labelledby={id}>
+  <section className="section-y" aria-labelledby={id}>
     <div className="container">
-      <div className="mx-auto w-full max-w-6xl">
-        <SectionHeading
-          id={id}
-          eyebrow="How we work"
-          title="Four steps,"
-          accent="no surprises"
-          className="mb-10"
-        />
+      <div>
+        <SectionHeading id={id} title="Four steps, no surprises" className="mb-10 sm:mb-14" />
 
-        <ol className="grid gap-px overflow-hidden rounded-2xl bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, i) => (
-            <Reveal key={step.title} delay={Math.min(i * 70, 280)} className="h-full">
-              <li className="group flex h-full flex-col bg-background p-5 sm:p-6">
-                <span className="font-mono text-sm tabular-nums text-muted-foreground/60 transition-colors duration-300 group-hover:text-primary">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="mt-6 text-lg font-semibold tracking-[-0.01em]">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
-              </li>
-            </Reveal>
+            <li key={step.title}>
+              <Reveal delay={Math.min(i * 70, 280)}>
+                <span className="type-headline text-primary">{i + 1}</span>
+                <h3 className="type-title mt-4">{step.title}</h3>
+                <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{step.body}</p>
+              </Reveal>
+            </li>
           ))}
         </ol>
 
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-14 max-w-3xl text-lg text-muted-foreground">
           Project clients can carry on with a monthly package for social media, content, ads,
           assistants or website care.{' '}
           <Link

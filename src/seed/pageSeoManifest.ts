@@ -20,7 +20,7 @@ export const pageSeoSeed: PageSeoSeed[] = [
   {
     pageSlug: "about",
     title: "About Us",
-    description: "A creative and digital team working with developers, NGOs, hotels and growing brands in Bangladesh and the UK.",
+    description: "Exceed Venture is the company behind Softal Core, Create a Content and Corporate Crafts, working with businesses in Bangladesh and the UK.",
   },
   {
     pageSlug: "about/clients",
@@ -59,23 +59,28 @@ export const pageSeoSeed: PageSeoSeed[] = [
   },
   {
     pageSlug: "corporate-crafts",
-    title: "Corporate Crafts",
+    title: "",
     description: "",
   },
   {
-    pageSlug: "creata-content",
-    title: "Create a Content",
+    pageSlug: "create-a-content",
+    title: "",
     description: "",
   },
   {
     pageSlug: "home",
-    title: "We make brands look serious",
+    title: "Web Systems, Media & Branding Company in Bangladesh",
     description: "",
   },
   {
     pageSlug: "industries",
     title: "Industries",
-    description: "Developers, NGOs, hotels, retailers and growing brands in Bangladesh and the UK.",
+    description: "Energy, property, engineering, retail and corporate clients in Bangladesh and the UK.",
+  },
+  {
+    pageSlug: "open-commerce",
+    title: "Open Commerce: Order Management for Facebook Shops",
+    description: "",
   },
   {
     pageSlug: "packages",
@@ -90,22 +95,17 @@ export const pageSeoSeed: PageSeoSeed[] = [
   {
     pageSlug: "services",
     title: "Services",
-    description: "Project work when you need something made, and monthly support to keep it going.",
+    description: "Web systems, media and branding, each handled by its own division.",
   },
   {
     pageSlug: "softal-core",
-    title: "Softal Core",
+    title: "",
     description: "",
   },
   {
     pageSlug: "start-a-project",
     title: "Start a Project",
     description: "",
-  },
-  {
-    pageSlug: "ventures",
-    title: "Our Branches",
-    description: "Explore our specialized branches, each focused on a different aspect of digital transformation and content creation.",
   },
   {
     pageSlug: "work",

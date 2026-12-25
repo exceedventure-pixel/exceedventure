@@ -25,6 +25,9 @@ const inlineNav = siteConfig.nav
  */
 const panelWidth = (item: NavLink): string => {
   if (item.panel === 'dropdown') return 'w-80'
+  // The three divisions. Pulled left of its trigger (see `-left-48`),
+  // since nothing this wide fits beside it at 1024px.
+  if ((item.columns?.length ?? 0) > 2) return 'w-[54rem]'
   return (item.columns?.length ?? 0) > 1 ? 'w-[42rem]' : 'w-[36rem]'
 }
 
@@ -175,8 +178,11 @@ export const HeaderNav: React.FC = () => {
   return (
     <nav ref={navRef} className="flex items-center gap-0.5">
       {inlineNav.map((item, index) => {
-        const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
         const columns = item.columns ?? []
+        const isActive =
+          pathname === item.href ||
+          pathname.startsWith(item.href + '/') ||
+          columns.some((c) => c.href === pathname)
 
         if (!item.panel || !columns.length) {
           return (
@@ -280,7 +286,11 @@ export const HeaderNav: React.FC = () => {
                     // the edge, so nothing outlines the join with the trigger.
                     'absolute top-full overflow-hidden rounded-b-xl bg-(--menu-surface) backdrop-blur-xl shadow-[0_2px_4px_-1px_rgba(0,0,0,0.06),0_12px_28px_-8px_rgba(0,0,0,0.16),0_28px_60px_-24px_rgba(0,0,0,0.35)]',
                     panelWidth(item),
-                    alignEnd ? 'right-0 rounded-tl-xl' : 'left-0 rounded-tr-xl',
+                    columns.length > 2
+                      ? '-left-48 rounded-t-xl'
+                      : alignEnd
+                        ? 'right-0 rounded-tl-xl'
+                        : 'left-0 rounded-tr-xl',
                   )}
                 >
                   {/* Section header doubles as the "everything in here" link. The
@@ -301,7 +311,7 @@ export const HeaderNav: React.FC = () => {
                           </span>
                         )}
                         <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors group-hover/all:text-primary">
-                          All {item.label}
+                          {item.allLabel ?? `All ${item.label}`}
                         </span>
                       </span>
                       <ArrowUpRight
@@ -314,7 +324,8 @@ export const HeaderNav: React.FC = () => {
                   <div
                     className={clsx(
                       'grid gap-x-2 p-2',
-                      columns.length > 1 && 'grid-cols-2',
+                      columns.length === 2 && 'grid-cols-2',
+                      columns.length > 2 && 'grid-cols-3',
                       // One long list (Industries) flows into two columns.
                       item.panel === 'mega' && columns.length === 1 && 'grid-cols-2',
                     )}
@@ -325,7 +336,21 @@ export const HeaderNav: React.FC = () => {
                             key={column.heading ?? column.items[0]?.href}
                             className="space-y-0.5"
                           >
-                            {column.heading && (
+                            {column.heading && column.href && (
+                              <Link
+                                href={column.href}
+                                onClick={close}
+                                className="mb-1 block rounded-xl px-2.5 py-2 transition-colors hover:bg-(--menu-surface-hover)"
+                              >
+                                <span className="block text-sm font-bold">{column.heading}</span>
+                                {column.note && (
+                                  <span className="block text-xs text-muted-foreground">
+                                    {column.note}
+                                  </span>
+                                )}
+                              </Link>
+                            )}
+                            {column.heading && !column.href && (
                               <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/80">
                                 {column.heading}
                               </p>

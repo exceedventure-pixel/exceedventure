@@ -14,11 +14,11 @@ export const PlaceholderNote: React.FC<{ children: React.ReactNode; className?: 
 }) => (
   <p
     className={cn(
-      'rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 px-4 py-3 text-xs font-medium text-amber-700 dark:text-amber-300',
+      'rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 px-4 py-3 text-sm font-medium text-amber-700 dark:text-amber-300',
       className,
     )}
   >
-    <span className="mr-1.5 font-bold uppercase tracking-wider">Placeholder</span>
+    <span className="mr-1.5 font-semibold">Placeholder</span>
     {children}
   </p>
 )
@@ -30,13 +30,10 @@ export const PlaceholderMedia: React.FC<{ label: string; className?: string }> =
 }) => (
   <div
     className={cn(
-      'relative flex items-center justify-center overflow-hidden bg-muted/60 text-center',
+      'flex items-center justify-center overflow-hidden bg-foreground/[0.05] text-center dark:bg-white/[0.07]',
       className,
     )}
   >
-    <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:2.25rem_2.25rem]" />
-    <span className="relative px-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-      {label}
-    </span>
+    <span className="px-4 text-sm text-muted-foreground">{label}</span>
   </div>
 )

@@ -73,8 +73,10 @@ export const generatePageMeta = async (args: {
   seoDoc?: PageSEODoc | null
   fallbackTitle?: string
   fallbackDescription?: string
+  /** Keep the page out of search results while still letting links be followed. */
+  noindex?: boolean
 }): Promise<Metadata> => {
-  const { slug, seoDoc, fallbackTitle, fallbackDescription } = args
+  const { slug, seoDoc, fallbackTitle, fallbackDescription, noindex } = args
 
   const metaTitle = seoDoc?.meta?.title ?? fallbackTitle
   const metaDescription =
@@ -88,7 +90,9 @@ export const generatePageMeta = async (args: {
 
   const robots = seoDoc?.noindex
     ? { index: false, follow: false, googleBot: { index: false, follow: false } }
-    : { index: true, follow: true, googleBot: { index: true, follow: true } }
+    : noindex
+      ? { index: false, follow: true, googleBot: { index: false, follow: true } }
+      : { index: true, follow: true, googleBot: { index: true, follow: true } }
 
   return {
     title: { absolute: title },

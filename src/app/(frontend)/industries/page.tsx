@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import React from 'react'
-import { Building2 } from 'lucide-react'
 
 import { getPageSEO } from '@/utilities/getPageSEO'
 import { generatePageMeta } from '@/utilities/generateMeta'
@@ -19,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     seoDoc,
     fallbackTitle: 'Industries',
     fallbackDescription:
-      'Video, photography, branding, websites and retail systems for real estate, NGOs, hospitality, retail, events and growing brands.',
+      'Web systems, media and branding for energy, property, engineering, retail and corporate clients in Bangladesh and the UK.',
   })
 }
 
@@ -29,19 +28,15 @@ export default async function IndustriesPage() {
   return (
     <>
       <PageHero
-        badge="Industries"
-        icon={Building2}
-        title="Work that speaks "
-        titleAccent="your industry's language."
-        outlineWord="Industries"
+        title="Work that speaks your industry's language."
         primaryCta={{ label: 'Start a Project', href: '/start-a-project' }}
         secondaryCta={{ label: 'View our work', href: '/work' }}
-        subtitle="Developers, NGOs, hotels, retailers and growing brands in Bangladesh and the UK."
+        subtitle="Energy, property, engineering, retail and corporate clients in Bangladesh and the UK."
       />
 
       <section className="pb-16 sm:pb-24">
         <div className="container">
-          <div className="mx-auto max-w-6xl">
+          <div>
             <IndustryTiles />
           </div>
         </div>

@@ -25,15 +25,15 @@ export const CaseStudyCard: React.FC<{ study: CaseStudy; className?: string }> =
         className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
       />
     </div>
-    <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-      <span className="flex items-center justify-between gap-2 text-base font-semibold tracking-[-0.01em]">
+    <div className="flex flex-1 flex-col gap-3 p-6 sm:p-7">
+      <span className="flex items-center justify-between gap-2 text-xl font-semibold tracking-[-0.01em]">
         {study.client}
         <ArrowUpRight
           className="h-4 w-4 text-muted-foreground transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
           aria-hidden="true"
         />
       </span>
-      <span className="text-xs text-muted-foreground">
+      <span className="text-sm text-muted-foreground">
         {study.services.map(serviceName).join(' · ')}
       </span>
       <span className="mt-auto flex flex-wrap gap-1.5">
@@ -43,6 +43,7 @@ export const CaseStudyCard: React.FC<{ study: CaseStudy; className?: string }> =
           </span>
         ))}
         {study.country && <span className={tagClass}>{study.country}</span>}
+        {study.own && <span className={tagClass}>Our own brand</span>}
       </span>
     </div>
   </Link>

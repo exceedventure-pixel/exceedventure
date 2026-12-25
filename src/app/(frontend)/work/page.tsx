@@ -30,14 +30,12 @@ export default async function WorkPage() {
     <>
       <section className="pb-16 pt-16 sm:pb-24 sm:pt-24">
         <div className="container">
-          <div className="mx-auto max-w-6xl">
+          <div>
             <SectionHeading
               as="h1"
-              eyebrow="Our work"
-              title="Proof,"
-              accent="not promises."
+              title="Proof, not promises."
               sub="Filter by what we made or who we made it for."
-              className="mb-10"
+              className="mb-10 sm:mb-14"
             />
             {/* TODO(content): add photo, video and branding projects to CASE_STUDIES. */}
             <PlaceholderNote className="mb-8">

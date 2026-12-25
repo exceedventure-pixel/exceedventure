@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Users } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import React from 'react'
 
 import { getPageSEO } from '@/utilities/getPageSEO'
@@ -49,19 +49,15 @@ export default async function AboutPage() {
       />
 
       <PageHero
-        badge="Company"
-        icon={Users}
-        title="We make brands "
-        titleAccent="look serious."
-        outlineWord="About"
+        title="Three divisions, one company."
         primaryCta={{ label: 'Start a Project', href: '/start-a-project' }}
         secondaryCta={{ label: 'See our work', href: '/work' }}
-        subtitle="A creative and digital team working with developers, NGOs, hotels and growing brands in Bangladesh and the UK."
+        subtitle="Exceed Venture is the company behind Softal Core, Create a Content and Corporate Crafts, working with businesses in Bangladesh and the UK."
       />
 
       <section className="pb-16 sm:pb-20">
         <div className="container">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
             <Reveal className="space-y-5 text-base leading-relaxed text-foreground/80 sm:text-lg">
               {/* TODO(content): the founders' story in their own words. */}
               <p>
@@ -85,7 +81,7 @@ export default async function AboutPage() {
               {/* TODO(content): team or office photo. */}
               <PlaceholderMedia
                 label="Team / office photo — placeholder"
-                className="h-[360px] rounded-2xl"
+                className="h-[360px] rounded-3xl"
               />
             </Reveal>
           </div>

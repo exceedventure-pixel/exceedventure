@@ -127,7 +127,7 @@ export const ShowcaseCard: React.FC<{
                 // for a card that renders at a quarter of the container.
                 // Viewport-relative rather than fixed px: the container runs edge
                 // to edge from lg up, so a card's real width tracks the window.
-                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="block h-auto w-full select-none"
                 draggable={false}
               />
@@ -205,30 +205,17 @@ export const ShowcaseCard: React.FC<{
        */}
       <div className="mt-3 flex items-start justify-between gap-2 px-0.5 sm:mt-4 sm:gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-300 group-hover:text-primary sm:text-[15px] lg:text-base">
+          <h3 className="text-lg font-semibold tracking-[-0.01em] transition-colors duration-300 group-hover:text-primary sm:text-xl">
             {item.title}
           </h3>
-          {item.category && (
-            <p className="mt-1 truncate text-[10px] uppercase tracking-[0.14em] text-muted-foreground sm:text-[11px] sm:tracking-[0.16em]">
-              {item.category}
-            </p>
-          )}
-          {(item.industry || item.country) && (
-            <p className="mt-2 flex flex-wrap gap-1">
-              {[item.industry, item.country].filter(Boolean).map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-border px-1.5 py-px text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground sm:text-[10px]"
-                >
-                  {tag}
-                </span>
-              ))}
-            </p>
-          )}
+          {/* One quiet line: what it is, for which industry, and where. */}
+          <p className="mt-0.5 text-base text-muted-foreground">
+            {[item.category, item.industry, item.country].filter(Boolean).join(' · ')}
+          </p>
         </div>
 
         <ArrowUpRight
-          className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+          className="mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
           aria-hidden="true"
         />
       </div>

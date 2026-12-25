@@ -7,8 +7,7 @@ import { ArrowRight, Plus } from 'lucide-react'
 import { INDUSTRIES, caseStudiesFor, getIndustry, getService } from '@/config/catalog'
 import { generatePageMeta } from '@/utilities/generateMeta'
 import { getSiteSettings } from '@/utilities/getSiteSettings'
-import { brandTokens } from '@/components/ServiceDetail/colors'
-import { SplitHero } from '@/components/SplitHero'
+import { PageHero } from '@/components/PageHero'
 import { Reveal } from '@/components/Reveal'
 import { LetsTalkSection } from '@/components/LetsTalk'
 import { Breadcrumb, type Crumb } from '@/components/Catalog/Breadcrumb'
@@ -42,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     slug: `industries/${industry.slug}`,
     fallbackTitle: industry.name,
     fallbackDescription: industry.hero.sub,
+    noindex: !industry.live,
   })
 }
 
@@ -63,25 +63,19 @@ export default async function IndustryPage({ params }: Props) {
     <>
       <PageSchema name={industry.name} description={industry.hero.sub} trail={trail} />
 
-      <SplitHero
+      <PageHero
         headingId="industry-hero-heading"
-        badge={industry.name}
-        icon={industry.icon}
-        tokens={brandTokens}
-        headline={`${industry.hero.headline} `}
-        headlineAccent={industry.hero.accent}
-        sub={industry.hero.sub}
+        title={`${industry.hero.headline} ${industry.hero.accent}`}
+        subtitle={industry.hero.sub}
         primaryCta={{ label: 'Start a Project', href: '/start-a-project' }}
         secondaryCta={{ label: 'See the work', href: `/work?industry=${industry.slug}` }}
         breadcrumb={<Breadcrumb trail={trail} />}
-        // TODO(content): an industry photo for the hero card.
-        cardLabel={`${industry.name} — media placeholder`}
-        outlineWord={industry.name.split(' ')[0]}
+        // TODO(content): an industry photo, as `media`.
       />
 
       {industry.draft && (
         <div className="container">
-          <PlaceholderNote className="mx-auto max-w-6xl">
+          <PlaceholderNote>
             Draft copy for this industry page. Rewrite it in your clients&rsquo; own words before
             launch (src/config/catalog.ts → INDUSTRIES).
           </PlaceholderNote>
@@ -89,15 +83,13 @@ export default async function IndustryPage({ params }: Props) {
       )}
 
       {/* Problems → services */}
-      <section className="py-16 sm:py-20" aria-labelledby="problems-heading">
+      <section className="section-y" aria-labelledby="problems-heading">
         <div className="container">
-          <div className="mx-auto max-w-6xl">
+          <div>
             <SectionHeading
               id="problems-heading"
-              eyebrow="Sound familiar?"
-              title="What we hear,"
-              accent="and what fixes it"
-              className="mb-8"
+              title="What we hear, and what fixes it"
+              className="mb-10 sm:mb-14"
             />
             <ul className="border-b border-border">
               {industry.problems.map((p, i) => {
@@ -109,7 +101,7 @@ export default async function IndustryPage({ params }: Props) {
                       <p className="text-base font-semibold sm:text-lg">{p.problem}</p>
                       <Link
                         href={service.href}
-                        className="group inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+                        className="group inline-flex items-center gap-1.5 text-base font-medium text-primary"
                       >
                         {service.name}
                         <ArrowRight
@@ -127,18 +119,16 @@ export default async function IndustryPage({ params }: Props) {
       </section>
 
       {/* Case studies */}
-      <section className="bg-muted/30 py-16 sm:py-20" aria-labelledby="work-heading">
+      <section className="bg-surface section-y" aria-labelledby="work-heading">
         <div className="container">
-          <div className="mx-auto max-w-6xl">
+          <div>
             <SectionHeading
               id="work-heading"
-              eyebrow="Case studies"
-              title="Work in"
-              accent={industry.name.split(' ')[0].toLowerCase()}
-              className="mb-8"
+              title={`Work in ${industry.name.split(' ')[0].toLowerCase()}`}
+              className="mb-10 sm:mb-14"
             />
             {work.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 {work.map((study) => (
                   <CaseStudyCard key={study.slug} study={study} />
                 ))}
@@ -152,14 +142,13 @@ export default async function IndustryPage({ params }: Props) {
       </section>
 
       {/* Suggested bundle */}
-      <section className="py-16 sm:py-20" aria-labelledby="bundle-heading">
+      <section className="section-y" aria-labelledby="bundle-heading">
         <div className="container">
-          <div className="mx-auto max-w-6xl">
+          <div>
             <SectionHeading
               id="bundle-heading"
-              eyebrow="Suggested bundle"
               title={industry.bundle.name}
-              className="mb-8"
+              className="mb-10 sm:mb-14"
             />
             <Reveal className={`p-5 sm:p-8 ${cardSurface}`}>
               <div className="flex flex-wrap items-center gap-3">
@@ -174,7 +163,7 @@ export default async function IndustryPage({ params }: Props) {
                       )}
                       <Link
                         href={service.href}
-                        className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold ${cardSurface} ${cardHover}`}
+                        className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-base font-semibold ${cardSurface} ${cardHover}`}
                       >
                         <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
                         {service.name}
@@ -183,10 +172,10 @@ export default async function IndustryPage({ params }: Props) {
                   )
                 })}
               </div>
-              <p className="mt-5 text-sm text-muted-foreground">{industry.bundle.note}</p>
+              <p className="mt-5 text-base text-muted-foreground">{industry.bundle.note}</p>
               <Link
                 href="/start-a-project"
-                className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background"
+                className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-foreground px-6 text-base font-semibold text-background"
               >
                 Ask about this bundle <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

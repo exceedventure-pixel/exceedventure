@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 
-import { CASE_STUDIES } from '@/config/catalog'
+import { CLIENT_STUDIES } from '@/config/catalog'
 
 /**
  * "Trusted by" — the client names, grayscale, linking to the Clients page.
@@ -25,7 +25,7 @@ export const LogoStrip: React.FC = () => (
           className="flex flex-1 flex-wrap items-center justify-center gap-x-8 gap-y-4 grayscale sm:justify-between"
           aria-label="Our clients"
         >
-          {CASE_STUDIES.map((c) => (
+          {CLIENT_STUDIES.map((c) => (
             <span
               key={c.slug}
               className="text-base font-bold tracking-tight text-foreground/40 transition-colors hover:text-foreground/80 sm:text-lg"

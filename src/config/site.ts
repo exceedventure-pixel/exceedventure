@@ -1,6 +1,7 @@
 import { Briefcase, Building2, Handshake, Layers, Mail, Tag, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { INDUSTRIES, MONTHLY_SERVICES, PROJECT_SERVICES, SERVICES, type Service } from './catalog'
+import { LIVE_INDUSTRIES, SERVICES, getService, type Service } from './catalog'
+import { DIVISIONS, OPEN_COMMERCE } from './divisions'
 
 // Header rows for the Services panel.
 const toMenuItem = (s: Service): NavMenuItem => ({
@@ -22,6 +23,10 @@ export type NavMenuItem = {
 /** A titled column inside a mega panel. */
 export type NavColumn = {
   heading?: string
+  /** Makes the heading a link, e.g. to the division's page. */
+  href?: string
+  /** Quiet line under the heading. */
+  note?: string
   items: NavMenuItem[]
 }
 
@@ -35,6 +40,8 @@ export type NavLink = {
    */
   panel?: 'mega' | 'dropdown'
   columns?: NavColumn[]
+  /** Label of the panel's index link. Defaults to "All <label>". */
+  allLabel?: string
   /** Quiet links along the panel's foot, before "Not sure where to start?". */
   panelLinks?: { label: string; href: string }[]
 }
@@ -81,6 +88,8 @@ export type SiteConfig = {
   org: {
     legalName: string
     foundingYear: number
+    /** Trade licence or company registration number. `null` shows a placeholder. */
+    registrationNumber: string | null
     areaServed: string
   }
 }
@@ -88,9 +97,9 @@ export type SiteConfig = {
 const siteConfig: SiteConfig = {
   // ─── Identity ──────────────────────────────────────────────────────────────
   name: 'Exceed Venture',
-  tagline: 'Building Digital Excellence.',
+  tagline: 'Web systems, media and branding.',
   description:
-    'Video, photography, branding and websites for developers, NGOs, hotels and growing brands in Bangladesh and the UK, plus ecommerce systems that run the shop floor.',
+    'Exceed Venture builds web systems, media and branding for businesses in Bangladesh and the UK, through three divisions: Softal Core, Create a Content and Corporate Crafts.',
   url: process.env.NEXT_PUBLIC_SERVER_URL ?? 'http://localhost:3000',
 
   // ─── Logo ──────────────────────────────────────────────────────────────────
@@ -102,9 +111,9 @@ const siteConfig: SiteConfig = {
   // ─── SEO defaults ──────────────────────────────────────────────────────────
   seo: {
     titleTemplate: '%s | Exceed Venture',
-    defaultTitle: 'Exceed Venture | Creative & Digital Agency',
+    defaultTitle: 'Exceed Venture | Web Systems, Media & Branding Company',
     defaultDescription:
-      'Video, photography, branding and websites for developers, NGOs, hotels and growing brands in Bangladesh and the UK, plus ecommerce systems that run the shop floor.',
+      'Exceed Venture builds web systems, media and branding for businesses in Bangladesh and the UK, through three divisions: Softal Core, Create a Content and Corporate Crafts.',
     defaultOgImage: '/website-template-OG.webp',
     twitterHandle: '@exceedventure',
     googleVerification: process.env.GOOGLE_SITE_VERIFICATION ?? '',
@@ -116,19 +125,26 @@ const siteConfig: SiteConfig = {
 
   // ─── Navigation ────────────────────────────────────────────────────────────
   /*
-   * Services and Industries are generated from src/config/catalog.ts, so the
-   * menus, the footer and the pages all read the same names and URLs.
+   * Divisions come from src/config/divisions.ts; services and industries from
+   * src/config/catalog.ts, so the menus, the footer and the pages all read the same names and URLs.
    */
   nav: [
+    { label: 'Work', href: '/work', icon: Briefcase },
     {
-      label: 'Services',
+      label: 'What we do',
       href: '/services',
+      allLabel: 'All services',
       icon: Layers,
       panel: 'mega',
-      columns: [
-        { heading: 'Project work', items: PROJECT_SERVICES.map(toMenuItem) },
-        { heading: 'Monthly support', items: MONTHLY_SERVICES.map(toMenuItem) },
-      ],
+      columns: DIVISIONS.map((d) => ({
+        heading: d.name,
+        href: d.href,
+        note: d.field,
+        items: d.services.flatMap((slug) => {
+          const service = getService(slug)
+          return service ? [toMenuItem(service)] : []
+        }),
+      })),
       panelLinks: [{ label: 'See packages', href: '/packages' }],
     },
     {
@@ -138,7 +154,7 @@ const siteConfig: SiteConfig = {
       panel: 'mega',
       columns: [
         {
-          items: INDUSTRIES.map((i) => ({
+          items: LIVE_INDUSTRIES.map((i) => ({
             label: i.name,
             href: i.href,
             description: i.line,
@@ -147,7 +163,6 @@ const siteConfig: SiteConfig = {
         },
       ],
     },
-    { label: 'Work', href: '/work', icon: Briefcase },
     {
       label: 'About',
       href: '/about',
@@ -189,12 +204,19 @@ const siteConfig: SiteConfig = {
   // ─── Footer links ──────────────────────────────────────────────────────────
   footerLinks: [
     {
+      heading: 'Company divisions',
+      links: [
+        ...DIVISIONS.map((d) => ({ label: d.name, href: d.href })),
+        { label: OPEN_COMMERCE.name, href: OPEN_COMMERCE.href },
+      ],
+    },
+    {
       heading: 'Services',
       links: SERVICES.map((s) => ({ label: s.name, href: s.href })),
     },
     {
       heading: 'Industries',
-      links: INDUSTRIES.map((i) => ({ label: i.name, href: i.href })),
+      links: LIVE_INDUSTRIES.map((i) => ({ label: i.name, href: i.href })),
     },
     {
       heading: 'Company',
@@ -206,11 +228,6 @@ const siteConfig: SiteConfig = {
         { label: 'Contact', href: '/contact' },
         { label: 'FAQs', href: '/company/faqs' },
         { label: 'Client Login', href: '/portal/login' },
-      ],
-    },
-    {
-      heading: 'Legal',
-      links: [
         { label: 'Privacy Policy', href: '/company/privacy-policy' },
         { label: 'Terms of Service', href: '/company/terms-of-service' },
       ],
@@ -240,6 +257,7 @@ const siteConfig: SiteConfig = {
   org: {
     legalName: 'Exceed Venture',
     foundingYear: 2020,
+    registrationNumber: null, // TODO(content)
     areaServed: 'Worldwide',
   },
 }

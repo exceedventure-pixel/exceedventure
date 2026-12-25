@@ -24,7 +24,6 @@ export default function PrivacyPolicyPage() {
         variant="compact"
         title="Privacy Policy"
         subtitle="We value your privacy. Read about how we collect, use, and protect your personal information."
-        className="min-h-[45vh] pb-8"
       />
       <div className="container pb-24">
         <article className="prose prose-lg mx-auto max-w-4xl dark:prose-invert">

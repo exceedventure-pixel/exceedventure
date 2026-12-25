@@ -67,9 +67,9 @@ export default function CareersPage() {
       />
 
       {/* Header */}
-      <section className="py-24 bg-muted text-center px-4">
-        <div className="container max-w-2xl">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Work With Us</h1>
+      <section className="section-y bg-surface text-center px-4">
+        <div className="container max-w-5xl!">
+          <h1 className="type-hero mb-6">Work With Us</h1>
           <p className="text-lg text-muted-foreground">
             We are a remote-first team building world-class digital experiences. If you care about
             craft, outcomes, and long-term thinking, we want to hear from you.
@@ -78,9 +78,11 @@ export default function CareersPage() {
       </section>
 
       {/* Why join */}
-      <section className="py-16 sm:py-24 bg-background">
-        <div className="container max-w-4xl">
-          <h2 className="text-xl sm:text-2xl font-bold mb-8 sm:mb-12 text-center">Why {siteConfig.name}?</h2>
+      <section className="section-y bg-background">
+        <div className="container max-w-7xl!">
+          <h2 className="text-xl sm:type-headline mb-8 sm:mb-12 text-center">
+            Why {siteConfig.name}?
+          </h2>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1">
             {[
               {
@@ -108,9 +110,14 @@ export default function CareersPage() {
                 body: 'Core collaboration hours with flexible start and finish times that work around your life.',
               },
             ].map((item) => (
-              <div key={item.title} className="rounded-lg border border-border p-4 sm:p-6 bg-background">
-                <h3 className="text-sm sm:text-base font-semibold leading-snug mb-1.5 sm:mb-2">{item.title}</h3>
-                <p className="text-xs sm:text-sm text-muted-foreground">{item.body}</p>
+              <div
+                key={item.title}
+                className="rounded-lg border border-border p-4 sm:p-6 bg-background"
+              >
+                <h3 className="text-lg sm:text-xl font-semibold leading-snug mb-1.5 sm:mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-base sm:text-lg text-muted-foreground">{item.body}</p>
               </div>
             ))}
           </div>
@@ -118,9 +125,9 @@ export default function CareersPage() {
       </section>
 
       {/* Open roles */}
-      <section className="py-16 sm:py-24 bg-muted">
-        <div className="container max-w-3xl">
-          <h2 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-10">Open Roles</h2>
+      <section className="section-y bg-surface">
+        <div className="container max-w-6xl!">
+          <h2 className="text-xl sm:type-headline mb-6 sm:mb-10">Open Roles</h2>
           <div className="flex flex-col gap-4 sm:gap-6">
             {openRoles.map((role) => (
               <div
@@ -128,13 +135,13 @@ export default function CareersPage() {
                 className="rounded-lg border border-border bg-background p-4 sm:p-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4"
               >
                 <div className="flex-1">
-                  <h3 className="font-semibold text-base sm:text-lg mb-1">{role.title}</h3>
-                  <p className="text-xs text-primary font-medium mb-3">{role.type}</p>
-                  <p className="text-sm text-muted-foreground">{role.description}</p>
+                  <h3 className="font-semibold text-base sm:text-xl mb-1">{role.title}</h3>
+                  <p className="text-base text-primary font-medium mb-3">{role.type}</p>
+                  <p className="text-lg text-muted-foreground">{role.description}</p>
                 </div>
                 <Link
                   href={`/contact?role=${encodeURIComponent(role.title)}`}
-                  className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center rounded-md border border-border px-5 py-2.5 text-sm font-medium hover:bg-muted transition-colors whitespace-nowrap self-stretch sm:self-start"
+                  className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center rounded-full border border-border px-6 py-2.5 text-base font-medium hover:bg-muted transition-colors whitespace-nowrap self-stretch sm:self-start"
                 >
                   Apply
                 </Link>
@@ -147,7 +154,7 @@ export default function CareersPage() {
       {/* Speculative applications */}
       <section className="py-24 bg-primary text-primary-foreground text-center px-4">
         <div className="max-w-xl mx-auto">
-          <h2 className="text-3xl font-bold mb-4">Don&apos;t see a fit?</h2>
+          <h2 className="type-headline mb-4">Don&apos;t see a fit?</h2>
           <p className="mb-8 opacity-90">
             We are always happy to hear from exceptional people. Send us a note and we will keep you
             in mind for future openings.

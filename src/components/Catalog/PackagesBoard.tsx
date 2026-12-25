@@ -6,7 +6,7 @@ import { Check } from 'lucide-react'
 
 import { cn } from '@/utilities/ui'
 import { PACKAGES, getService, type Package, type PackageId, type Price } from '@/config/catalog'
-import { cardSurface } from './styles'
+import { cardGrid, cardSurface } from './styles'
 
 export type Currency = 'bdt' | 'gbp'
 
@@ -26,7 +26,7 @@ export const CurrencyToggle: React.FC<{
   <div
     role="radiogroup"
     aria-label="Currency"
-    className="inline-flex rounded-full border border-border p-1 text-xs font-semibold"
+    className="inline-flex rounded-full border border-border p-1 text-sm font-semibold"
   >
     {(
       [
@@ -62,15 +62,15 @@ const PriceLine: React.FC<{ price: Price; unit: string; currency: Currency; labe
   const formatted = formatPrice(price, currency)
   return (
     <div className="flex items-baseline gap-1.5">
-      {label && <span className="mr-1 text-xs text-muted-foreground">{label}</span>}
+      {label && <span className="mr-1 text-sm text-muted-foreground">{label}</span>}
       {formatted ? (
         <>
-          <span className="text-2xl font-bold tracking-tight">{formatted}</span>
-          {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
+          <span className="text-3xl font-semibold tracking-tight">{formatted}</span>
+          {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
         </>
       ) : (
         // TODO(content): prices live in src/config/catalog.ts (PACKAGES).
-        <span className="rounded border border-dashed border-amber-500/50 px-2 py-0.5 text-sm font-semibold text-amber-700 dark:text-amber-300">
+        <span className="rounded border border-dashed border-amber-500/50 px-2 py-0.5 text-base font-semibold text-amber-700 dark:text-amber-300">
           Price TBC
         </span>
       )}
@@ -81,12 +81,12 @@ const PriceLine: React.FC<{ price: Price; unit: string; currency: Currency; labe
 const PackageCard: React.FC<{ pkg: Package; currency: Currency }> = ({ pkg, currency }) => {
   const service = getService(pkg.service)
   return (
-    <div className={cn('flex h-full flex-col p-5 sm:p-6', cardSurface)}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+    <div className={cn('flex h-full flex-col p-7 sm:p-10', cardSurface)}>
+      <p className="text-sm font-semibold text-muted-foreground">
         {pkg.kind === 'monthly' ? 'Monthly' : 'Fixed'}
       </p>
-      <h3 className="mt-2 text-xl font-bold">{pkg.name}</h3>
-      <p className="mt-2 text-sm text-muted-foreground">{pkg.summary}</p>
+      <h3 className="type-title mt-2">{pkg.name}</h3>
+      <p className="mt-2 text-base text-muted-foreground">{pkg.summary}</p>
 
       <div className="mt-5 space-y-2">
         {pkg.variants ? (
@@ -106,7 +106,7 @@ const PackageCard: React.FC<{ pkg: Package; currency: Currency }> = ({ pkg, curr
 
       <ul className="mt-5 space-y-2">
         {pkg.includes.map((item) => (
-          <li key={item} className="flex items-start gap-2 text-sm">
+          <li key={item} className="flex items-start gap-2 text-base">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             {item}
           </li>
@@ -116,14 +116,14 @@ const PackageCard: React.FC<{ pkg: Package; currency: Currency }> = ({ pkg, curr
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-6">
         <Link
           href={`/start-a-project?service=${pkg.service}`}
-          className="inline-flex min-h-10 items-center justify-center rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-foreground px-6 text-base font-semibold text-background transition-opacity hover:opacity-90"
         >
           Get started
         </Link>
         {service && (
           <Link
             href={service.href}
-            className="text-sm font-medium text-muted-foreground hover:text-primary"
+            className="text-base font-medium text-muted-foreground hover:text-primary"
           >
             About {service.name}
           </Link>
@@ -160,13 +160,13 @@ export const PackagesBoard: React.FC<{ ids?: PackageId[]; defaultCurrency?: Curr
           <div key={group.title || 'all'}>
             {group.title && (
               <div className="mb-5 flex items-center gap-4">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:text-sm">
+                <h2 className="text-sm font-semibold text-muted-foreground sm:text-base">
                   {group.title}
                 </h2>
                 <div className="h-px flex-1 bg-border" />
               </div>
             )}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={cardGrid(group.items.length)}>
               {group.items.map((pkg) => (
                 <PackageCard key={pkg.id} pkg={pkg} currency={currency} />
               ))}

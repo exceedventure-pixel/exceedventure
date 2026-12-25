@@ -3,7 +3,8 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import siteConfig from '@/config/site'
-import { CASE_STUDIES, INDUSTRIES, SERVICES } from '@/config/catalog'
+import { CASE_STUDIES, LIVE_INDUSTRIES, SERVICES } from '@/config/catalog'
+import { DIVISIONS, OPEN_COMMERCE } from '@/config/divisions'
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SERVER_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || siteConfig.url
@@ -36,12 +37,17 @@ const getPagesSitemap = unstable_cache(
      * can never exist without being in the sitemap or vice versa.
      */
     const catalogEntries: Entry[] = [
+      ...[...DIVISIONS, OPEN_COMMERCE].map((d) => ({
+        slug: d.href.slice(1),
+        priority: 0.9,
+        changefreq: 'monthly' as const,
+      })),
       ...SERVICES.map((s) => ({
         slug: s.href.slice(1),
         priority: 0.9,
         changefreq: 'monthly' as const,
       })),
-      ...INDUSTRIES.map((i) => ({
+      ...LIVE_INDUSTRIES.map((i) => ({
         slug: i.href.slice(1),
         priority: 0.8,
         changefreq: 'monthly' as const,

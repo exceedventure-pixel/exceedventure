@@ -33,14 +33,12 @@ export default async function PackagesPage() {
     <>
       <section className="pb-16 pt-16 sm:pb-24 sm:pt-24">
         <div className="container">
-          <div className="mx-auto max-w-6xl">
+          <div>
             <SectionHeading
               as="h1"
-              eyebrow="Packages"
-              title="Clear prices for"
-              accent="regular work."
+              title="Clear prices for regular work."
               sub="Monthly packages keep things running. Fixed packages cover the common one-offs. Prices in Bangladeshi Taka or British Pounds."
-              className="mb-8"
+              className="mb-10 sm:mb-14"
             />
             {/* TODO(content): prices — src/config/catalog.ts → PACKAGES. */}
             <PlaceholderNote className="mb-8">
@@ -54,13 +52,13 @@ export default async function PackagesPage() {
             >
               <div>
                 <p className="text-xl font-bold">Everything else is quoted per project</p>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-base text-muted-foreground">
                   Films, shoots, websites, branding and retail systems are priced to the brief.
                 </p>
               </div>
               <Link
                 href="/start-a-project"
-                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background"
+                className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-foreground px-6 text-base font-semibold text-background"
               >
                 Start a Project <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

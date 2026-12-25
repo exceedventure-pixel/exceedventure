@@ -69,12 +69,12 @@ export default function FAQsPage() {
         subtitle="Find answers to common questions about our services, pricing, and processes."
       />
 
-      <div className="container pb-16 sm:pb-24">
-        <div className="mx-auto max-w-3xl space-y-4">
+      <div className="container pb-20 sm:pb-32">
+        <div className="mx-auto max-w-4xl space-y-3">
           {faqs.map((faq, i) => (
             <Reveal key={faq.question} delay={i * 60}>
-              <details className="group rounded-2xl border border-border bg-card/60 p-1 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-lg font-medium">
+              <details className="group rounded-3xl bg-surface p-2 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-xl font-medium">
                   {faq.question}
                   <svg
                     className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
@@ -90,7 +90,9 @@ export default function FAQsPage() {
                     />
                   </svg>
                 </summary>
-                <p className="px-5 pb-5 pt-0 text-muted-foreground">{faq.answer}</p>
+                <p className="px-5 pb-5 pt-0 text-lg leading-relaxed text-muted-foreground">
+                  {faq.answer}
+                </p>
               </details>
             </Reveal>
           ))}

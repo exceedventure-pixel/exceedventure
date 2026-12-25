@@ -7,7 +7,7 @@ export type Crumb = { name: string; href: string }
 /** Visible trail, rendered inside the hero so it counts toward its height. */
 export const Breadcrumb: React.FC<{ trail: Crumb[] }> = ({ trail }) => (
   <nav aria-label="Breadcrumb" className="container">
-    <ol className="-my-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-muted-foreground">
+    <ol className="-my-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-sm text-muted-foreground">
       {trail.map((crumb, i) => {
         const last = i === trail.length - 1
         return (

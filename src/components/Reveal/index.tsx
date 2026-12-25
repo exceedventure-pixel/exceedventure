@@ -21,7 +21,7 @@ export const Reveal: React.FC<RevealProps> = ({
   children,
   className,
   delay = 0,
-  threshold = 0.15,
+  threshold = 0.05,
 }) => {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
@@ -31,7 +31,9 @@ export const Reveal: React.FC<RevealProps> = ({
     if (!el) return
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        // Also when it is already above the screen, so a fast scroll or a jump
+        // down the page never leaves a gap behind it.
+        if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
           setVisible(true)
           observer.disconnect()
         }
@@ -47,8 +49,8 @@ export const Reveal: React.FC<RevealProps> = ({
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
       className={cn(
-        'transition-all duration-700 ease-out will-change-transform motion-reduce:transition-none',
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6',
+        'transition-[opacity,translate] duration-700 ease-out motion-reduce:transition-none',
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4',
         className,
       )}
     >

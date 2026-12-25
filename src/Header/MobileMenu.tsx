@@ -82,16 +82,25 @@ function NavRow({ item, onClose }: { item: NavLink; onClose: () => void }) {
               onClick={onClose}
               className="flex h-10 items-center rounded-lg pl-4 pr-3 text-sm text-foreground/70 transition-colors hover:bg-muted"
             >
-              All {item.label}
+              {item.allLabel ?? `All ${item.label}`}
             </Link>
           )}
           {columns.map((column) => (
             <div key={column.heading ?? column.items[0]?.href}>
-              {column.heading && (
-                <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
-                  {column.heading}
-                </p>
-              )}
+              {column.heading &&
+                (column.href ? (
+                  <Link
+                    href={column.href}
+                    onClick={onClose}
+                    className="mt-1 flex min-h-10 items-center rounded-lg pl-4 pr-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                  >
+                    {column.heading}
+                  </Link>
+                ) : (
+                  <p className="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
+                    {column.heading}
+                  </p>
+                ))}
               {column.items.map((child) => (
                 <ChildRow key={child.href} item={child} onClose={onClose} />
               ))}

@@ -8,14 +8,18 @@ import {
   HardHat,
   Headset,
   Hotel,
+  IdCard,
   Images,
   PartyPopper,
   PenTool,
+  Printer,
   ScanBarcode,
   Share2,
   ShieldCheck,
   ShoppingBag,
+  Sun,
   Target,
+  Workflow,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -40,7 +44,10 @@ export type ServiceGroup = 'project' | 'monthly'
 export type ServiceSlug =
   | 'photo-video-production'
   | 'websites'
-  | 'branding-print'
+  | 'lead-automation'
+  | 'brand-identity'
+  | 'print-materials'
+  | 'brand-materials'
   | 'ecommerce-retail-systems'
   | 'social-media-management'
   | 'monthly-content'
@@ -49,6 +56,7 @@ export type ServiceSlug =
   | 'website-care'
 
 export type IndustrySlug =
+  | 'energy-solar'
   | 'real-estate'
   | 'interior-architecture'
   | 'infrastructure-construction'
@@ -115,6 +123,12 @@ export type Industry = {
    * structure. While this is true the page shows a "draft copy" marker.
    */
   draft: boolean
+  /**
+   * Whether we have client work to show for this industry. Only these appear in
+   * the menus, tiles, footer and sitemap. The other pages still open by URL but
+   * ask search engines not to index them. Set to `true` once there is a project.
+   */
+  live: boolean
 }
 
 export type Price = { bdt: number | null; gbp: number | null }
@@ -146,6 +160,8 @@ export type CaseStudy = {
   industries: IndustrySlug[]
   /** ISO-ish label shown as a tag: 'UK', 'Bangladesh'. `null` hides the tag. */
   country: 'UK' | 'Bangladesh' | null
+  /** Our own brand, not a client: labelled as such and left out of client lists. */
+  own?: boolean
   /** TODO(content): one-paragraph summary. `null` renders a placeholder. */
   summary: string | null
 }
@@ -227,34 +243,121 @@ export const SERVICES: Service[] = [
     faqs: PLACEHOLDER_FAQS,
   },
   {
-    slug: 'branding-print',
-    href: '/services/branding-print',
-    name: 'Branding & Print',
-    outcome: 'An identity and materials that look like one serious company',
+    slug: 'lead-automation',
+    href: '/services/lead-automation',
+    name: 'Lead Pipelines & Automation',
+    outcome: 'Every enquiry captured, followed up and tracked in one place',
+    group: 'project',
+    icon: Workflow,
+    hero: {
+      headline: 'Stop losing leads',
+      accent: 'between the cracks.',
+      sub: 'We connect your forms, ads and inboxes to one pipeline, then automate the replies, reminders and handovers.',
+      media: null,
+    },
+    deliverables: [
+      'Lead capture from forms, ads and messages',
+      'One pipeline showing where every lead stands',
+      'Automatic replies and follow-up reminders',
+      'Alerts to the right person on your team',
+      'Connections between the tools you already use',
+      'Dashboard and team training',
+    ],
+    industries: ['energy-solar', 'real-estate', 'retail-ecommerce', 'corporate-brands'],
+    packages: [],
+    faqs: PLACEHOLDER_FAQS,
+  },
+  {
+    slug: 'brand-identity',
+    href: '/services/brand-identity',
+    name: 'Brand Identity',
+    outcome: 'Logo, colours and type that make you recognisable',
     group: 'project',
     icon: PenTool,
     hero: {
       headline: 'Look like one company,',
       accent: 'not four.',
-      sub: 'Logos, identity systems, brochures, stationery and signage, designed together so everything matches.',
+      sub: 'Logo, colours, typography and clear rules for using them, so everything that follows matches.',
       media: '/assets/carousel/image-4.png',
     },
     deliverables: [
-      'Logo and identity system',
-      'Colour, type and usage guidelines',
-      'Business cards and stationery',
-      'Brochures, flyers and company profiles',
-      'Social media templates',
+      'Logo and logo variations',
+      'Colour palette',
+      'Typography',
+      'Icons, patterns and graphic style',
+      'Brand guidelines',
+      'Logo files for print and screen',
+    ],
+    industries: [
+      'corporate-brands',
+      'energy-solar',
+      'real-estate',
+      'retail-ecommerce',
+      'infrastructure-construction',
+    ],
+    packages: ['brand-starter'],
+    faqs: PLACEHOLDER_FAQS,
+  },
+  {
+    slug: 'print-materials',
+    href: '/services/print-materials',
+    name: 'Print Materials',
+    outcome: 'Brochures, profiles and packaging, ready for the press',
+    group: 'project',
+    icon: Printer,
+    hero: {
+      headline: 'Print that holds up',
+      accent: 'in the meeting.',
+      sub: 'Company profiles, brochures, banners and packaging, designed and prepared for the printer.',
+      media: null,
+    },
+    deliverables: [
+      'Company profiles',
+      'Brochures, flyers and leaflets',
+      'Annual reports and catalogues',
+      'Banners, backdrops and posters',
+      'Packaging, labels and stickers',
       'Print-ready files and print management',
     ],
     industries: [
       'corporate-brands',
+      'energy-solar',
       'real-estate',
-      'ngos-development',
-      'hospitality-tourism',
-      'events-entertainment',
+      'retail-ecommerce',
+      'infrastructure-construction',
     ],
-    packages: ['brand-starter'],
+    packages: [],
+    faqs: PLACEHOLDER_FAQS,
+  },
+  {
+    slug: 'brand-materials',
+    href: '/services/brand-materials',
+    name: 'Brand Materials',
+    outcome: 'Stationery and everyday items that carry your brand',
+    group: 'project',
+    icon: IdCard,
+    hero: {
+      headline: 'Your brand on',
+      accent: 'everything you hand over.',
+      sub: 'Business cards, letterheads, ID cards and templates your team uses every day, all in one matching set.',
+      media: null,
+    },
+    deliverables: [
+      'Business cards',
+      'Letterheads and envelopes',
+      'ID cards and lanyards',
+      'Invoice and document templates',
+      'Presentation templates',
+      'Social media templates and covers',
+    ],
+    industries: [
+      'corporate-brands',
+      'energy-solar',
+      'real-estate',
+      'retail-ecommerce',
+      'infrastructure-construction',
+    ],
+    packages: [],
     faqs: PLACEHOLDER_FAQS,
   },
   {
@@ -432,6 +535,37 @@ export const getService = (slug: string): Service | undefined =>
 
 export const INDUSTRIES: Industry[] = [
   {
+    slug: 'energy-solar',
+    href: '/industries/energy-solar',
+    name: 'Energy & Solar',
+    line: 'Identity, explainers and lead systems for technical companies',
+    icon: Sun,
+    hero: {
+      headline: 'Make technical work',
+      accent: 'easy to buy.',
+      sub: 'Branding, company profiles, explainer videos and websites for solar, energy audit and engineering consultancy firms.',
+    },
+    problems: [
+      {
+        problem: 'Buyers who do not understand what you offer',
+        service: 'photo-video-production',
+      },
+      { problem: 'A company profile that undersells your expertise', service: 'print-materials' },
+      { problem: 'Enquiries nobody follows up', service: 'lead-automation' },
+      {
+        problem: 'Social pages that go quiet between projects',
+        service: 'social-media-management',
+      },
+    ],
+    bundle: {
+      name: 'Energy company bundle',
+      services: ['brand-identity', 'websites', 'social-media-management'],
+      note: 'Identity and company profile, a website, then monthly explainers and posts.',
+    },
+    draft: true,
+    live: true,
+  },
+  {
     slug: 'real-estate',
     href: '/industries/real-estate',
     name: 'Real Estate & Developers',
@@ -449,7 +583,7 @@ export const INDUSTRIES: Industry[] = [
       },
       { problem: 'A website buyers cannot browse on a phone', service: 'websites' },
       { problem: 'Enquiries that dry up between launches', service: 'ads-management' },
-      { problem: 'Brochures that look nothing like the website', service: 'branding-print' },
+      { problem: 'Brochures that look nothing like the website', service: 'print-materials' },
     ],
     bundle: {
       name: 'Project launch bundle',
@@ -457,6 +591,7 @@ export const INDUSTRIES: Industry[] = [
       note: 'Shoot, project site and launch campaign, then monthly social and ads.',
     },
     draft: true,
+    live: true,
   },
   {
     slug: 'interior-architecture',
@@ -480,6 +615,7 @@ export const INDUSTRIES: Industry[] = [
       note: 'Project shoots, a portfolio site, then monthly content.',
     },
     draft: true,
+    live: false,
   },
   {
     slug: 'infrastructure-construction',
@@ -497,15 +633,16 @@ export const INDUSTRIES: Industry[] = [
         problem: 'No record of progress to show clients and funders',
         service: 'photo-video-production',
       },
-      { problem: 'A company profile that undersells the track record', service: 'branding-print' },
+      { problem: 'A company profile that undersells the track record', service: 'print-materials' },
       { problem: 'A website that has not changed in years', service: 'websites' },
     ],
     bundle: {
       name: 'Company profile bundle',
-      services: ['photo-video-production', 'branding-print', 'websites'],
+      services: ['photo-video-production', 'brand-identity', 'websites'],
       note: 'Site footage, a printed and digital profile, and a refreshed website.',
     },
     draft: true,
+    live: true,
   },
   {
     slug: 'ngos-development',
@@ -523,15 +660,16 @@ export const INDUSTRIES: Industry[] = [
         problem: 'Field work that never gets properly documented',
         service: 'photo-video-production',
       },
-      { problem: 'Reports and materials that look inconsistent', service: 'branding-print' },
+      { problem: 'Reports and materials that look inconsistent', service: 'print-materials' },
       { problem: 'A website donors cannot navigate', service: 'websites' },
     ],
     bundle: {
       name: 'Programme visibility bundle',
-      services: ['photo-video-production', 'branding-print', 'websites'],
+      services: ['photo-video-production', 'brand-identity', 'websites'],
       note: 'Field documentation, report design and a website to host it all.',
     },
     draft: true,
+    live: false,
   },
   {
     slug: 'corporate-brands',
@@ -545,16 +683,17 @@ export const INDUSTRIES: Industry[] = [
       sub: 'Identity, corporate films, websites and ongoing content for companies that have outgrown their materials.',
     },
     problems: [
-      { problem: 'Materials that look like four different companies', service: 'branding-print' },
+      { problem: 'Materials that look like four different companies', service: 'brand-identity' },
       { problem: 'No video that explains what you do', service: 'photo-video-production' },
       { problem: 'Social channels that go quiet for months', service: 'social-media-management' },
     ],
     bundle: {
       name: 'Brand refresh bundle',
-      services: ['branding-print', 'photo-video-production', 'websites'],
+      services: ['brand-identity', 'photo-video-production', 'websites'],
       note: 'Identity refresh, a corporate film and a website, then monthly social.',
     },
     draft: true,
+    live: true,
   },
   {
     slug: 'hospitality-tourism',
@@ -585,6 +724,7 @@ export const INDUSTRIES: Industry[] = [
       note: 'A property shoot, a booking-ready website and monthly social.',
     },
     draft: true,
+    live: false,
   },
   {
     slug: 'retail-ecommerce',
@@ -611,6 +751,7 @@ export const INDUSTRIES: Industry[] = [
       note: 'Store and POS setup, a product shoot, then monthly ads.',
     },
     draft: true,
+    live: true,
   },
   {
     slug: 'events-entertainment',
@@ -625,17 +766,21 @@ export const INDUSTRIES: Industry[] = [
     },
     problems: [
       { problem: 'No footage to promote the next event', service: 'photo-video-production' },
-      { problem: 'Last-minute print and branding', service: 'branding-print' },
+      { problem: 'Last-minute print and branding', service: 'print-materials' },
       { problem: 'Ticket sales that rely on word of mouth', service: 'ads-management' },
     ],
     bundle: {
       name: 'Event bundle',
-      services: ['photo-video-production', 'branding-print', 'ads-management'],
+      services: ['photo-video-production', 'print-materials', 'ads-management'],
       note: 'Event branding and print, coverage on the day, and a promo campaign.',
     },
     draft: true,
+    live: false,
   },
 ]
+
+/** The industries we can show work for. Use this for menus, tiles and sitemaps. */
+export const LIVE_INDUSTRIES = INDUSTRIES.filter((i) => i.live)
 
 export const getIndustry = (slug: string): Industry | undefined =>
   INDUSTRIES.find((i) => i.slug === slug)
@@ -757,7 +902,7 @@ export const PACKAGES: Package[] = [
     id: 'brand-starter',
     name: 'Brand Starter',
     kind: 'fixed',
-    service: 'branding-print',
+    service: 'brand-identity',
     unit: 'one-off',
     summary: 'The essentials for a new or refreshed brand.',
     price: TBC,
@@ -781,7 +926,7 @@ export const getPackage = (id: PackageId): Package | undefined => PACKAGES.find(
  * summaries, and add photo/video/branding projects as they are cleared for use.
  * Tags marked "confirm" were inferred from the client's own domain/name.
  */
-export const CASE_STUDIES: CaseStudy[] = [
+const ALL_CASE_STUDIES: CaseStudy[] = [
   {
     slug: 'haven-abodes',
     client: 'Haven Abodes',
@@ -810,6 +955,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     services: ['ecommerce-retail-systems', 'websites'],
     industries: ['retail-ecommerce'],
     country: 'Bangladesh',
+    own: true,
     summary: null,
   },
   {
@@ -817,8 +963,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     client: 'SK Land',
     url: 'https://sklandbd.com/',
     image: '/assets/showcase/sk-land.jpg',
-    services: ['websites'],
-    industries: ['real-estate'], // TODO(content): confirm
+    services: ['ecommerce-retail-systems', 'websites'],
+    industries: ['retail-ecommerce'], // Shoes and clothing.
     country: 'Bangladesh',
     summary: null,
   },
@@ -855,6 +1001,15 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
 ]
 
+/** Bangladesh first, then the UK, then anything still to be confirmed. */
+const COUNTRY_ORDER = ['Bangladesh', 'UK', null]
+export const CASE_STUDIES: CaseStudy[] = [...ALL_CASE_STUDIES].sort(
+  (a, b) => COUNTRY_ORDER.indexOf(a.country) - COUNTRY_ORDER.indexOf(b.country),
+)
+
+/** Client work only: leaves out brands we own. */
+export const CLIENT_STUDIES = CASE_STUDIES.filter((c) => !c.own)
+
 export const getCaseStudy = (slug: string): CaseStudy | undefined =>
   CASE_STUDIES.find((c) => c.slug === slug)
 
@@ -877,6 +1032,3 @@ export const SHOWREEL: { video: string | null; poster: string | null } = {
   video: null, // e.g. '/assets/showreel/showreel.mp4' (muted, looping, ≤10 MB)
   poster: null, // e.g. '/assets/showreel/poster.jpg' (also the mobile still)
 }
-
-/** Ecommerce spotlight image. TODO(content): photo of a real POS counter setup. */
-export const POS_IMAGE: string | null = null

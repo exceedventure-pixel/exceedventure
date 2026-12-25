@@ -24,7 +24,6 @@ export default function TermsOfServicePage() {
         variant="compact"
         title="Terms of Service"
         subtitle="Please read these terms and conditions carefully before using our services."
-        className="min-h-[45vh] pb-8"
       />
       <div className="container pb-24">
         <article className="prose prose-lg mx-auto max-w-4xl dark:prose-invert">
