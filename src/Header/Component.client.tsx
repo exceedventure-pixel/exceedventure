@@ -1,6 +1,5 @@
 'use client'
 
-import { useHeaderTheme } from '@/providers/HeaderTheme'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useLayoutEffect, useState } from 'react'
@@ -24,7 +23,6 @@ import type { ContactChannels } from '@/utilities/getSiteSettings'
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export const HeaderClient: React.FC<{ channels: ContactChannels }> = ({ channels }) => {
-  const [heroTheme, setHeroTheme] = useState<string | null>(null)
   /** True while a full-screen hero is the thing sitting behind the header. */
   const [overHero, setOverHero] = useState(false)
   /**
@@ -37,21 +35,7 @@ export const HeaderClient: React.FC<{ channels: ContactChannels }> = ({ channels
    * first appearance.
    */
   const [animate, setAnimate] = useState(false)
-  const { headerTheme, setHeaderTheme } = useHeaderTheme()
   const pathname = usePathname()
-
-  // Reset hero-override whenever we navigate
-  useEffect(() => {
-    setHeaderTheme(null)
-    setHeroTheme(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
-
-  // Apply hero-override only when a page explicitly requests it
-  useEffect(() => {
-    setHeroTheme(headerTheme ?? null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headerTheme])
 
   /**
    * Transparent over a full-screen hero, solid from the next section on.
@@ -100,7 +84,6 @@ export const HeaderClient: React.FC<{ channels: ContactChannels }> = ({ channels
         // window with the header floating on it.
         overHero ? 'bg-transparent backdrop-blur-none' : 'bg-background/90 backdrop-blur-sm',
       )}
-      {...(heroTheme ? { 'data-theme': heroTheme } : {})}
     >
       {/*
        * Three tracks from `lg`, with the nav in the middle one: the outer two

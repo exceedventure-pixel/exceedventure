@@ -11,9 +11,7 @@ import './crm-theme.css'
  * site's header, footer or 80% container width — but it reuses the same
  * stylesheet, so the design tokens and Tailwind utilities are identical.
  *
- * `data-theme` is set explicitly and NOT left to the theme script: globals.css
- * hides `html` until a theme resolves (a FOUC guard for the marketing site), so
- * without this the whole CRM would render invisible.
+ * `data-theme` is fixed to light here; only the website has a dark theme.
  */
 export const metadata = {
   title: 'Exceed Venture',
@@ -28,12 +26,7 @@ export const metadata = {
  * signed-in account, so a build-time snapshot of one would be meaningless at
  * best and someone else's data at worst.
  *
- * It is also what makes the Docker image buildable. `crmQuery()` opens the
- * Postgres connection *before* it reads the session cookie, so during
- * prerendering the database call throws before the cookie read that would have
- * marked the page dynamic. With a live database on the machine that mistake is
- * invisible — the page renders, goes dynamic, and the build passes. In a build
- * container with no database it is fatal.
+ * It also lets the site build without a database.
  */
 export const dynamic = 'force-dynamic'
 

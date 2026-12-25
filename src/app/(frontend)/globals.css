@@ -84,7 +84,7 @@
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 86rem;
-  --font-mono: var(--font-geist-mono);
+  --font-mono: ui-monospace, monospace;
   --font-sans: var(--font-geist-sans);
 }
 
@@ -392,15 +392,6 @@ html.blog-category-open .blog-category-drawer {
 html.blog-category-open .mobile-drawer-backdrop {
   pointer-events: auto;
   background: rgba(0, 0, 0, 0.25);
-}
-
-html {
-  opacity: 0;
-}
-
-html[data-theme='dark'],
-html[data-theme='light'] {
-  opacity: initial;
 }
 
 /* ─── Opening hero ───────────────────────────────────────────────────────────

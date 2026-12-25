@@ -2,12 +2,15 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Phone, MessageCircle, Mail, SendHorizontal, X } from 'lucide-react'
 import { cn } from '@/utilities/ui'
-import { ContactChat } from '@/components/ContactChat'
 import type { ContactChannels } from '@/utilities/getSiteSettings'
+
+/** Only downloaded when someone opens it. */
+const ContactChat = dynamic(() => import('@/components/ContactChat'), { ssr: false })
 
 /**
  * The header's Contact button — a menu of ways to reach us rather than a link.

@@ -114,7 +114,7 @@ const siteConfig: SiteConfig = {
     defaultTitle: 'Exceed Venture | Web Systems, Media & Branding Company',
     defaultDescription:
       'Exceed Venture builds web systems, media and branding for businesses in Bangladesh and the UK, through three divisions: Softal Core, Create a Content and Corporate Crafts.',
-    defaultOgImage: '/website-template-OG.webp',
+    defaultOgImage: '/og-image.png',
     twitterHandle: '@exceedventure',
     googleVerification: process.env.GOOGLE_SITE_VERIFICATION ?? '',
     bingVerification: process.env.BING_SITE_VERIFICATION ?? '',

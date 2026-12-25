@@ -29,17 +29,6 @@ type WebPageSchema = WithContext<{
   isPartOf?: { '@type': 'WebSite'; url: string }
 }>
 
-type ArticleSchema = WithContext<{
-  headline: string
-  description?: string
-  image?: string
-  url: string
-  datePublished?: string
-  dateModified?: string
-  author?: { '@type': 'Person'; name: string }[]
-  publisher?: { '@type': 'Organization'; name: string; logo?: object }
-}>
-
 type BreadcrumbSchema = WithContext<{
   itemListElement: {
     '@type': 'ListItem'
@@ -141,40 +130,6 @@ export function servicePageSchema(args: {
           },
         }
       : {}),
-  }
-}
-
-export function articleSchema(args: {
-  title: string
-  description?: string
-  datePublished?: string
-  dateModified?: string
-  authorNames?: string[]
-  imageUrl?: string
-  url: string
-  publisherName: string
-  publisherUrl: string
-}): ArticleSchema {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: args.title,
-    description: args.description,
-    image: args.imageUrl,
-    url: args.url,
-    datePublished: args.datePublished,
-    dateModified: args.dateModified,
-    author: args.authorNames?.length
-      ? args.authorNames.map((name) => ({ '@type': 'Person' as const, name }))
-      : undefined,
-    publisher: {
-      '@type': 'Organization',
-      name: args.publisherName,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${args.publisherUrl}/favicon.svg`,
-      },
-    },
   }
 }
 

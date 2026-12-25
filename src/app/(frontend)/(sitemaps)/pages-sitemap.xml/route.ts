@@ -1,4 +1,3 @@
-import { getServerSideSitemap } from 'next-sitemap'
 import siteConfig from '@/config/site'
 import { CASE_STUDIES, LIVE_INDUSTRIES, SERVICES } from '@/config/catalog'
 import { DIVISIONS, OPEN_COMMERCE } from '@/config/divisions'
@@ -70,5 +69,18 @@ const getPagesSitemap = () => {
 export const dynamic = 'force-static'
 
 export async function GET() {
-  return getServerSideSitemap(getPagesSitemap())
+  const urls = getPagesSitemap().map(
+    (page) => `  <url>
+    <loc>${page.loc}</loc>
+    <lastmod>${page.lastmod}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>`,
+  )
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join('\n')}
+</urlset>
+`
+  return new Response(body, { headers: { 'Content-Type': 'application/xml' } })
 }

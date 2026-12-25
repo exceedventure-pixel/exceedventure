@@ -14,7 +14,11 @@ const pool = (): Pool => {
   if (!holder.__evPool) {
     const connectionString = process.env.DATABASE_URL
     if (!connectionString) throw new Error('DATABASE_URL is not set.')
-    holder.__evPool = new Pool({ connectionString })
+    holder.__evPool = new Pool({
+      connectionString,
+      // Kept open between clicks; reconnecting costs more than the query.
+      idleTimeoutMillis: 5 * 60_000,
+    })
     // An idle connection dropping (a database restart) must not kill the server.
     holder.__evPool.on('error', (err) => console.error(`[db] idle connection: ${err.message}`))
   }

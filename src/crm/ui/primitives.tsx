@@ -339,26 +339,3 @@ export const DateText: React.FC<{ value?: string | null; overdue?: boolean }> = 
     </span>
   )
 }
-
-/** A thin progress bar — for task completion and project progress. */
-export const Progress: React.FC<{ value: number; label?: string }> = ({ value, label }) => {
-  const pct = Math.max(0, Math.min(100, Math.round(value)))
-  return (
-    <div className="flex items-center gap-2">
-      <div
-        className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={label ?? 'Progress'}
-      >
-        <div
-          className="h-full rounded-full bg-primary transition-[width]"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{pct}%</span>
-    </div>
-  )
-}

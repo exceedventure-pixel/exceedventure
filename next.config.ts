@@ -1,42 +1,30 @@
 import type { NextConfig } from 'next'
-import path from 'path'
-import { fileURLToPath } from 'url'
 
-const __filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(__filename)
 import { redirects } from './redirects'
 
-const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : process.env.__NEXT_PRIVATE_ORIGIN || 'http://localhost:3000'
-
 const nextConfig: NextConfig = {
+  // The Dockerfile asks for a self-contained server with only what it needs.
+  output: process.env.BUILD_STANDALONE ? 'standalone' : undefined,
   images: {
-    localPatterns: [
-      {
-        pathname: '/assets/**',
-      },
-    ],
-    // Our own brand assets include trusted inline SVGs (logos, venture marks).
-    dangerouslyAllowSVG: true,
-    contentDispositionType: 'attachment',
-    qualities: [100],
-    remotePatterns: [
-      ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
-        const url = new URL(item)
-
-        return {
-          hostname: url.hostname,
-          protocol: url.protocol.replace(':', '') as 'http' | 'https',
-        }
-      }),
-    ],
+    localPatterns: [{ pathname: '/assets/**' }],
+    qualities: [75],
+    // Resized copies are kept for a month instead of being made again.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
   },
+  headers: async () => [
+    {
+      source: '/assets/:path*',
+      headers: [
+        {
+          key: 'Cache-Control',
+          // To replace a picture sooner than a day, give it a new file name.
+          value: 'public, max-age=86400, stale-while-revalidate=604800',
+        },
+      ],
+    },
+  ],
   reactStrictMode: true,
   redirects,
-  turbopack: {
-    root: path.resolve(dirname),
-  },
 }
 
 export default nextConfig

@@ -26,7 +26,6 @@ import {
  *   2. Whoever sets it puts it back to `'brand'` when it goes away, so a page
  *      with no wash of its own is never left wearing the last one's colour.
  *
- * Sibling to `HeaderTheme`, which does the same job for light/dark.
  */
 
 export interface AccentContextType {

@@ -195,6 +195,13 @@ describe('saving', () => {
     expect(saved.lineItems).toHaveLength(2)
   })
 
+  test('sums cover only what the person may see', async () => {
+    const total = (who: string) => as[who]!.sum({ collection: 'payments', field: 'amount' })
+    expect(await total('admin')).toBe(200)
+    expect(await total('clientA')).toBe(100)
+    await expect(total('pending')).rejects.toThrow('not allowed')
+  })
+
   test('new clients get a code; mistakes get a readable message', async () => {
     const client = await as.admin!.create({ collection: 'clients', data: { name: 'C' } })
     expect(client.code).toMatch(/^CLT-[A-Z2-9]{6}$/)

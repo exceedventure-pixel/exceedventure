@@ -25,7 +25,7 @@ export default async function CrmDashboard() {
   const [
     clients,
     projects,
-    invoicesAll,
+    outstanding,
     pendingAccounts,
     openRequests,
     recentProjects,
@@ -37,8 +37,11 @@ export default async function CrmDashboard() {
       collection: 'projects',
       where: { status: { not_in: ['completed', 'cancelled'] } },
     }),
-    // Totals need every invoice, so this is a find rather than a count.
-    db.find({ collection: 'invoices', limit: 1000, pagination: false, depth: 0 }),
+    db.sum({
+      collection: 'invoices',
+      field: 'total',
+      where: { status: { in: ['sent', 'overdue'] } },
+    }),
     db.count({
       collection: 'client-accounts',
       where: { approvalStatus: { equals: 'pending' } },
@@ -63,10 +66,6 @@ export default async function CrmDashboard() {
       depth: 1,
     }),
   ])
-
-  const outstanding = invoicesAll.docs
-    .filter((i) => i.status === 'sent' || i.status === 'overdue')
-    .reduce((sum, i) => sum + (i.total ?? 0), 0)
 
   const waiting = pendingAccounts.totalDocs + openRequests.totalDocs
 

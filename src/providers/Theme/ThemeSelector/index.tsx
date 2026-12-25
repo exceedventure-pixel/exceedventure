@@ -1,51 +1,35 @@
 'use client'
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import React, { useState } from 'react'
-
-import type { Theme } from './types'
+import React, { useEffect, useState } from 'react'
 
 import { useTheme } from '..'
-import { themeLocalStorageKey } from './types'
+import { themeLocalStorageKey } from '../shared'
+import { themeIsValid } from '../types'
 
+/** The browser's own select, so no menu library ships with every page. */
 export const ThemeSelector: React.FC = () => {
-  const { setTheme } = useTheme()
-  const [value, setValue] = useState('')
+  const { setTheme, theme } = useTheme()
+  const [value, setValue] = useState('auto')
 
-  const onThemeChange = (themeToSet: Theme & 'auto') => {
-    if (themeToSet === 'auto') {
-      setTheme(null)
-      setValue('auto')
-    } else {
-      setTheme(themeToSet)
-      setValue(themeToSet)
-    }
-  }
-
-  React.useEffect(() => {
-    const preference = window.localStorage.getItem(themeLocalStorageKey)
-    setValue(preference ?? 'auto')
-  }, [])
+  // Also when the header's switch changes it.
+  useEffect(() => {
+    setValue(window.localStorage.getItem(themeLocalStorageKey) ?? 'auto')
+  }, [theme])
 
   return (
-    <Select onValueChange={onThemeChange} value={value}>
-      <SelectTrigger
-        aria-label="Select a theme"
-        className="w-auto bg-transparent gap-2 pl-0 md:pl-3 border-none"
-      >
-        <SelectValue placeholder="Theme" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="auto">Auto</SelectItem>
-        <SelectItem value="light">Light</SelectItem>
-        <SelectItem value="dark">Dark</SelectItem>
-      </SelectContent>
-    </Select>
+    <select
+      aria-label="Select a theme"
+      value={value}
+      onChange={(e) => {
+        const next = e.target.value
+        setTheme(themeIsValid(next) ? next : null)
+        setValue(next)
+      }}
+      className="h-9 cursor-pointer rounded-md bg-background text-sm focus-visible:outline-2 focus-visible:outline-ring md:px-3"
+    >
+      <option value="auto">Auto</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
   )
 }

@@ -12,6 +12,8 @@ import siteConfig from '@/config/site'
  * logged-in client's page views to Google, which is a different privacy promise
  * from the one the public site makes.
  *
+ * Local and test runs of the production build are switched off too.
+ *
  * Nothing renders unless a measurement id is configured *and* this is a
  * production build, so local development and CI never send hits. Set
  * `NEXT_PUBLIC_GA_MEASUREMENT_ID` to an empty string on a staging deployment to
@@ -34,6 +36,7 @@ export const GoogleAnalytics: React.FC = () => {
       />
       <Script id="ga-init" strategy="afterInteractive">
         {`
+          if (location.hostname === 'localhost') window['ga-disable-${measurementId}'] = true;
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());

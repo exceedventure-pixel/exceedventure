@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { cookies } from 'next/headers'
 
 import { SESSION_SECONDS, accountForToken, startSession } from '@/db/accounts'
@@ -37,10 +38,13 @@ export const signedOutCookie = (collection: SessionCollection): string => cookie
 export const sessionToken = async (collection: SessionCollection): Promise<string | undefined> =>
   (await cookies()).get(COOKIES[collection])?.value || undefined
 
-/** Who is signed in to this area, or null. */
-export const currentAccount = async (
-  collection: SessionCollection,
-): Promise<SessionUser | null> => {
-  const token = await sessionToken(collection)
-  return token ? accountForToken(collection, token) : null
-}
+/**
+ * Who is signed in to this area, or null. Looked up once per page, however many
+ * parts of the page ask.
+ */
+export const currentAccount = cache(
+  async (collection: SessionCollection): Promise<SessionUser | null> => {
+    const token = await sessionToken(collection)
+    return token ? accountForToken(collection, token) : null
+  },
+)

@@ -54,4 +54,18 @@ test.describe('Frontend', () => {
     expect(paths.length).toBeGreaterThan(30)
     for (const path of paths) expect((await request.get(path)).status(), path).toBe(200)
   })
+
+  test("a wrong address gets the site's own 404 page", async ({ page }) => {
+    const res = await page.goto('/no-such-page')
+    expect(res?.status()).toBe(404)
+    await expect(page.getByRole('link', { name: 'Go home' })).toBeVisible()
+    await expect(page.locator('header')).toBeVisible()
+  })
+
+  test('the picture shown when a link is shared exists', async ({ page }) => {
+    await page.goto('/')
+    const url = await page.locator('meta[property="og:image"]').getAttribute('content')
+    const res = await page.request.get(new URL(url!).pathname)
+    expect(res.headers()['content-type']).toBe('image/png')
+  })
 })

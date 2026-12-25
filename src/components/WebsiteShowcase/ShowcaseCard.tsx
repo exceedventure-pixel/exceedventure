@@ -121,7 +121,6 @@ export const ShowcaseCard: React.FC<{
                 alt=""
                 width={CAPTURE_WIDTH}
                 height={item.posterHeight}
-                quality={100}
                 // The poster's *layout* width is 1440 inside the pre-scale design
                 // space, so without this the browser fetches a 1440–2880px source
                 // for a card that renders at a quarter of the container.

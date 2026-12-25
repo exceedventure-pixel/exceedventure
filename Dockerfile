@@ -1,20 +1,15 @@
 # ─── Base ─────────────────────────────────────────────────────────────────────
 FROM node:24-bookworm-slim AS base
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 make g++ ca-certificates \
-  && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
 
 # ─── Dependencies ─────────────────────────────────────────────────────────────
 FROM base AS deps
-WORKDIR /app
 RUN corepack enable pnpm
-COPY package.json pnpm-lock.yaml pnpm.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --ignore-scripts \
-  && pnpm rebuild sharp 2>/dev/null || true
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
 # ─── Builder ──────────────────────────────────────────────────────────────────
 FROM base AS builder
-WORKDIR /app
 RUN corepack enable pnpm
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -29,29 +24,24 @@ COPY . .
 ARG NEXT_PUBLIC_SERVER_URL=http://localhost:3000
 ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NODE_OPTIONS=--no-deprecation
+ENV BUILD_STANDALONE=1
 
 RUN pnpm build
 
 # ─── Runner ───────────────────────────────────────────────────────────────────
+# Only the built server, the packages it uses, and the migrations.
 FROM base AS runner
-WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NODE_OPTIONS=--no-deprecation
 
 RUN addgroup --system --gid 1001 nodejs \
-  && adduser --system --uid 1001 nextjs
+  && adduser --system --uid 1001 nextjs \
+  && chown nextjs:nodejs /app
 
-COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
-COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
-COPY --from=builder --chown=nextjs:nodejs /app/next.config.ts ./next.config.ts
-COPY --from=builder --chown=nextjs:nodejs /app/redirects.ts ./redirects.ts
-COPY --from=builder --chown=nextjs:nodejs /app/tsconfig.json ./tsconfig.json
-COPY --from=builder --chown=nextjs:nodejs /app/src ./src
-COPY --chown=nextjs:nodejs db ./db
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --chown=nextjs:nodejs public ./public
+COPY --chown=nextjs:nodejs db ./db
 
 USER nextjs
 EXPOSE 3000
@@ -60,4 +50,4 @@ ENV HOSTNAME=0.0.0.0
 
 # Brings the database up to date, then starts the site. If the database cannot
 # be reached or does not match, this stops here with the reason in the log.
-CMD ["sh", "-c", "node db/migrate.mjs && exec node_modules/.bin/next start"]
+CMD ["sh", "-c", "node db/migrate.mjs && exec node server.js"]

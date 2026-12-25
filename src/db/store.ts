@@ -400,6 +400,20 @@ export class Store {
     return { totalDocs: await this.total(args.collection, where) }
   }
 
+  /** Adds up one number field over every match, in the database. */
+  async sum(args: { collection: CollectionName; field: string; where?: Where }): Promise<number> {
+    const def = TABLES[args.collection]
+    const field = fieldOf(def, args.field)
+    if (field.kind !== 'number') throw new Error(`Cannot add up "${args.field}"`)
+    const params: unknown[] = []
+    const condition = compile(def, await this.scoped(args.collection, 'read', args.where), params)
+    const [row] = await query<{ total: string }>(
+      `select coalesce(sum(t."${field.column}"), 0) as total from "${def.table}" t where ${condition}`,
+      params,
+    )
+    return Number(row!.total)
+  }
+
   /** Throws when it does not exist, or is not this person's to see. */
   async findByID<C extends CollectionName>(args: {
     collection: C

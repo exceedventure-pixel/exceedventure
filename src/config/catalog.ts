@@ -220,7 +220,7 @@ export const SERVICES: Service[] = [
       headline: 'A website that works as hard as',
       accent: 'your sales team.',
       sub: 'New builds and redesigns on WordPress, Shopify or a custom stack. Quick to load, easy to edit and clear about what you do.',
-      media: '/assets/showcase/haven-abodes.jpg',
+      media: '/assets/showcase/haven-abodes-top.jpg',
     },
     deliverables: [
       'Sitemap, wireframes and design',
@@ -371,7 +371,7 @@ export const SERVICES: Service[] = [
       headline: 'Your shop online and on the floor,',
       accent: 'in one system.',
       sub: 'An online store plus a management panel that runs POS, stock and orders, with the hardware set up for you.',
-      media: '/assets/showcase/buno-home-decor.jpg',
+      media: '/assets/showcase/buno-home-decor-top.jpg',
     },
     deliverables: [
       'Online store with checkout',
@@ -915,8 +915,6 @@ export const PACKAGES: Package[] = [
   },
 ]
 
-export const getPackage = (id: PackageId): Package | undefined => PACKAGES.find((p) => p.id === id)
-
 // ─── Case studies ────────────────────────────────────────────────────────────
 
 /**
@@ -931,7 +929,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
     slug: 'haven-abodes',
     client: 'Haven Abodes',
     url: 'https://havenabodes.co.uk/',
-    image: '/assets/showcase/haven-abodes.jpg',
+    image: '/assets/showcase/haven-abodes-top.jpg',
     services: ['websites'],
     industries: ['real-estate'], // TODO(content): confirm
     country: 'UK',
@@ -941,7 +939,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
     slug: 'sphinx-property-group',
     client: 'Sphinx Property Group',
     url: 'https://sphinx-propertygroup.co.uk/',
-    image: '/assets/showcase/sphinx-property-group.jpg',
+    image: '/assets/showcase/sphinx-property-group-top.jpg',
     services: ['websites'],
     industries: ['real-estate'],
     country: 'UK',
@@ -951,7 +949,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
     slug: 'buno-home-decor',
     client: 'Buno Home Decor',
     url: 'https://bunohomedecor.com/bd',
-    image: '/assets/showcase/buno-home-decor.jpg',
+    image: '/assets/showcase/buno-home-decor-top.jpg',
     services: ['ecommerce-retail-systems', 'websites'],
     industries: ['retail-ecommerce'],
     country: 'Bangladesh',
@@ -962,7 +960,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
     slug: 'sk-land',
     client: 'SK Land',
     url: 'https://sklandbd.com/',
-    image: '/assets/showcase/sk-land.jpg',
+    image: '/assets/showcase/sk-land-top.jpg',
     services: ['ecommerce-retail-systems', 'websites'],
     industries: ['retail-ecommerce'], // Shoes and clothing.
     country: 'Bangladesh',
@@ -972,7 +970,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
     slug: 'assistintellix',
     client: 'AssistIntellix',
     url: 'https://assistintellix.com/',
-    image: '/assets/showcase/assistintellix.jpg',
+    image: '/assets/showcase/assistintellix-top.jpg',
     // Client dashboard / web app — kept as portfolio work.
     services: ['websites'],
     industries: ['corporate-brands'], // TODO(content): confirm
@@ -983,7 +981,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
     slug: 'assist-growth',
     client: 'Assist Growth',
     url: 'https://assist-growth.com/',
-    image: '/assets/showcase/assist-growth.jpg',
+    image: '/assets/showcase/assist-growth-top.jpg',
     services: ['websites'],
     industries: ['corporate-brands'], // TODO(content): confirm
     country: null, // TODO(content): confirm
@@ -993,7 +991,7 @@ const ALL_CASE_STUDIES: CaseStudy[] = [
     slug: 'vorexo',
     client: 'Vorexo',
     url: 'https://vorexo.netlify.app/',
-    image: '/assets/showcase/vorexo.jpg',
+    image: '/assets/showcase/vorexo-top.jpg',
     services: ['websites'],
     industries: ['corporate-brands'], // TODO(content): confirm
     country: null, // TODO(content): confirm

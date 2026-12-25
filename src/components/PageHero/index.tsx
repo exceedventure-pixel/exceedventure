@@ -99,7 +99,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
                 alt=""
                 fill
                 priority
-                sizes="100vw"
+                sizes="(min-width: 1024px) 80vw, 90vw"
                 className="object-cover object-top"
               />
             </div>
