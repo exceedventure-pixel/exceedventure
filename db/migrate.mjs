@@ -20,6 +20,9 @@ const files = readdirSync(dir)
 const sqlOf = (name) => readFileSync(new URL(name, dir), 'utf8')
 
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL })
+db.on('notice', (n) => {
+  if (n.message?.startsWith('Kept')) console.log(`[migrate] ${n.message}`)
+})
 
 /** Builds the first migration in a scratch schema and lists what we lack. */
 const missingFrom = async (sql) => {
